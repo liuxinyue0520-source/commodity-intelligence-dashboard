@@ -6,6 +6,12 @@ const path = require("path");
 const app = express();
 const PORT = process.env.PORT || 3000;
 const NEWS_API_KEY = process.env.NEWS_API_KEY;
+const METALS_API_KEY = process.env.METALS_API_KEY;
+const METALS_PROVIDER_BASE_URL = process.env.METALS_PROVIDER_BASE_URL;
+const METALS_PROVIDER_NICKEL_PATH = process.env.METALS_PROVIDER_NICKEL_PATH || "/nickel";
+const METALS_PROVIDER_AUTH_HEADER = process.env.METALS_PROVIDER_AUTH_HEADER || "Authorization";
+const METALS_PROVIDER_AUTH_SCHEME = process.env.METALS_PROVIDER_AUTH_SCHEME || "Bearer";
+const METALS_PROVIDER_STATUS = process.env.METALS_PROVIDER_STATUS || "delayed";
 
 app.use(express.json());
 app.use(express.static(__dirname));
@@ -280,13 +286,106 @@ function calculateChange(history, latest, daysBack) {
   };
 }
 
-function getNickelPricePayload() {
+function normalizeProviderHistory(providerPayload) {
+  const rawHistory =
+    providerPayload.history ||
+    providerPayload.prices ||
+    providerPayload.data ||
+    providerPayload.results ||
+    [];
+
+  if (!Array.isArray(rawHistory)) {
+    return [];
+  }
+
+  return rawHistory
+    .map((point) => {
+      const date = point.date || point.tradingDate || point.priceDate || point.timestamp;
+      const price = point.price || point.value || point.close || point.settlement || point.last;
+
+      return {
+        date: date ? isoDate(new Date(date)) : null,
+        price: Number(price)
+      };
+    })
+    .filter((point) => point.date && Number.isFinite(point.price))
+    .sort((a, b) => new Date(a.date) - new Date(b.date));
+}
+
+function normalizeNickelProviderPayload(providerPayload) {
+  if (
+    providerPayload &&
+    providerPayload.latest &&
+    Array.isArray(providerPayload.history) &&
+    providerPayload.changes
+  ) {
+    return {
+      ...providerPayload,
+      commodity: "Nickel",
+      status: providerPayload.status || METALS_PROVIDER_STATUS,
+      source: providerPayload.source || "Licensed market-data provider"
+    };
+  }
+
+  const history = normalizeProviderHistory(providerPayload);
+  const latestPoint =
+    providerPayload.latest ||
+    providerPayload.current ||
+    providerPayload.price ||
+    history[history.length - 1];
+
+  const latest = latestPoint && latestPoint.date && latestPoint.price
+    ? {
+        date: isoDate(new Date(latestPoint.date)),
+        price: Number(latestPoint.price)
+      }
+    : history[history.length - 1];
+
+  if (!latest || !history.length) {
+    throw new Error("Provider payload does not include usable nickel price history.");
+  }
+
+  return {
+    commodity: "Nickel",
+    source: providerPayload.source || "Licensed market-data provider",
+    status: providerPayload.status || METALS_PROVIDER_STATUS,
+    currency: providerPayload.currency || "USD",
+    unit: providerPayload.unit || "t",
+    latest,
+    history,
+    changes: {
+      wow: calculateChange(history, latest, 7),
+      mom: calculateChange(history, latest, 30),
+      qoq: calculateChange(history, latest, 90)
+    }
+  };
+}
+
+async function fetchLicensedNickelPrice() {
+  if (!METALS_API_KEY || !METALS_PROVIDER_BASE_URL) {
+    return null;
+  }
+
+  const url = new URL(METALS_PROVIDER_NICKEL_PATH, METALS_PROVIDER_BASE_URL);
+  const response = await fetch(url, {
+    headers: {
+      Accept: "application/json",
+      [METALS_PROVIDER_AUTH_HEADER]: `${METALS_PROVIDER_AUTH_SCHEME} ${METALS_API_KEY}`.trim()
+    }
+  });
+
+  if (!response.ok) {
+    throw new Error(`Metals provider returned ${response.status}`);
+  }
+
+  const providerPayload = await response.json();
+  return normalizeNickelProviderPayload(providerPayload);
+}
+
+function getMockNickelPricePayload() {
   const history = buildNickelHistory();
   const latest = history[history.length - 1];
 
-  // TODO: Replace this mock history with a licensed LME or third-party metals
-  // data source. Keep the API key in process.env and normalize provider output
-  // to the response shape below before returning it to the browser.
   return {
     commodity: "Nickel",
     source: "Generated mock data - not official LME",
@@ -301,6 +400,22 @@ function getNickelPricePayload() {
       qoq: calculateChange(history, latest, 90)
     }
   };
+}
+
+async function getNickelPricePayload() {
+  try {
+    const providerPayload = await fetchLicensedNickelPrice();
+    if (providerPayload) {
+      return providerPayload;
+    }
+  } catch (error) {
+    console.warn("Licensed metals provider failed; falling back to mock nickel price.", error.message);
+  }
+
+  // TODO: For a specific LME/licensed distributor integration, replace or extend
+  // fetchLicensedNickelPrice() with the provider's documented endpoint, auth
+  // scheme, and exact response mapping. Keep all credentials server-side.
+  return getMockNickelPricePayload();
 }
 
 function normalizeText(value) {
@@ -503,9 +618,9 @@ async function getNewsPayload(commodityKey) {
   // same normalized category/items response so the frontend does not change.
 }
 
-app.get("/api/nickel/price", (req, res) => {
+app.get("/api/nickel/price", async (req, res) => {
   res.set("Cache-Control", "no-store");
-  res.json(getNickelPricePayload());
+  res.json(await getNickelPricePayload());
 });
 
 app.get("/api/news", async (req, res) => {
