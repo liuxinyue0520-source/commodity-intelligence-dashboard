@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Commodity Intelligence Dashboard</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">Research terminal</p>
+          <h1>Commodity Intelligence Dashboard</h1>
+        </div>
+        <div class="topbar-actions">
+          <div class="date-chip">
+            <span class="date-label">Session date</span>
+            <strong id="sessionDate">--</strong>
+          </div>
+          <button class="icon-button" id="refreshButton" type="button" aria-label="Refresh data">
+            <span class="spinner" aria-hidden="true"></span>
+            <span>Refresh Data</span>
+          </button>
+        </div>
+      </header>
+
+      <aside class="mock-banner is-hidden" id="mockBanner">
+        Mock data is active. Add server-side API keys to use external sources without exposing credentials.
+      </aside>
+
+      <nav class="module-tabs" aria-label="Commodity modules">
+        <button class="tab-button active" type="button" data-route="dashboard">Dashboard</button>
+        <button class="tab-button" type="button" data-route="nickel">Nickel</button>
+        <button class="tab-button" type="button" data-route="chrome">Chrome</button>
+        <button class="tab-button" type="button" data-route="molybdenum">Molybdenum</button>
+      </nav>
+
+      <main id="app" tabindex="-1">
+        <section class="loading-panel">
+          <span class="spinner large" aria-hidden="true"></span>
+          <p>Loading market workspace...</p>
+        </section>
+      </main>
+    </div>
+
+    <script src="app.js"></script>
+  </body>
+</html>

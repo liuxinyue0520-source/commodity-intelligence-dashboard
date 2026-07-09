@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: commodity-intelligence-dashboard
+    env: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NEWS_API_KEY
+        sync: false
+      - key: METALS_API_KEY
+        sync: false

@@ -1,0 +1,17 @@
+{
+  "name": "commodity-intelligence-dashboard",
+  "version": "1.0.0",
+  "description": "Responsive commodity market dashboard for nickel, chrome, and molybdenum analysts.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.7",
+    "express": "^4.18.3"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
