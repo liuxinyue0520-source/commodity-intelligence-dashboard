@@ -3,6 +3,7 @@ const sessionDate = document.querySelector("#sessionDate");
 const refreshButton = document.querySelector("#refreshButton");
 const mockBanner = document.querySelector("#mockBanner");
 const tabButtons = [...document.querySelectorAll(".tab-button")];
+const NICKEL_PRICE_REFRESH_MS = 5 * 60 * 1000;
 
 const commodities = {
   nickel: {
@@ -39,7 +40,8 @@ const state = {
     chrome: "mock",
     molybdenum: "mock"
   },
-  cache: {}
+  cache: {},
+  autoRefreshTimer: null
 };
 
 const fallbackNews = {
@@ -117,7 +119,7 @@ function buildFallbackNickelPrice() {
 
   return {
     commodity: "Nickel",
-    source: "Local mock fallback",
+    source: "Local generated mock fallback - not official LME",
     status: "mock",
     currency: "USD",
     unit: "t",
@@ -218,6 +220,7 @@ function setLoading(isLoading) {
 
 function setRoute(route) {
   state.route = route;
+  updateAutoRefresh(route);
   tabButtons.forEach((button) => {
     button.classList.toggle("active", button.dataset.route === route);
   });
@@ -330,12 +333,15 @@ async function requestJSON(url, fallback) {
   }
 }
 
-async function loadModuleData(commodityKey) {
+async function loadModuleData(commodityKey, options = {}) {
+  const showLoading = options.showLoading !== false;
   const content = document.querySelector("#moduleContent");
   if (!content) return;
 
-  setLoading(true);
-  content.innerHTML = loadingMarkup(`Refreshing ${commodities[commodityKey].name} market data...`);
+  if (showLoading) {
+    setLoading(true);
+    content.innerHTML = loadingMarkup(`Refreshing ${commodities[commodityKey].name} market data...`);
+  }
 
   try {
     const newsPromise = requestJSON(`/api/news?commodity=${commodityKey}`, fallbackNews[commodityKey]);
@@ -359,8 +365,64 @@ async function loadModuleData(commodityKey) {
     content.innerHTML = renderEmpty("No market data is available for this module.");
     console.error(error);
   } finally {
-    setLoading(false);
+    if (showLoading) {
+      setLoading(false);
+    }
   }
+}
+
+async function refreshNickelPriceOnly() {
+  if (state.route !== "nickel" || document.hidden) return;
+
+  const current = state.cache.nickel;
+  if (!current) {
+    await loadModuleData("nickel", { showLoading: false });
+    return;
+  }
+
+  const price = await requestJSON("/api/nickel/price", current.price || fallbackPrice);
+  const previousDate = current.price && current.price.latest && current.price.latest.date;
+  const previousPrice = current.price && current.price.latest && current.price.latest.price;
+  const latestChanged =
+    price &&
+    price.latest &&
+    (price.latest.date !== previousDate || price.latest.price !== previousPrice);
+
+  state.cache.nickel = {
+    ...current,
+    price
+  };
+  state.statuses.nickel = getModuleStatus(current.news, price);
+  state.updatedAt.nickel = new Date().toISOString();
+
+  if (latestChanged) {
+    const content = document.querySelector("#moduleContent");
+    if (content) {
+      content.innerHTML = `
+        ${renderNickelPrice(price)}
+        ${renderNewsSection("nickel", current.news)}
+      `;
+      bindAccordions(content);
+    }
+  }
+
+  refreshModuleMeta("nickel");
+  syncMockBanner();
+}
+
+function updateAutoRefresh(route) {
+  if (state.autoRefreshTimer) {
+    window.clearInterval(state.autoRefreshTimer);
+    state.autoRefreshTimer = null;
+  }
+
+  if (route === "nickel") {
+    state.autoRefreshTimer = window.setInterval(refreshNickelPriceOnly, NICKEL_PRICE_REFRESH_MS);
+  }
+}
+
+function autoRefreshLabel() {
+  return `${Math.round(NICKEL_PRICE_REFRESH_MS / 60000)} min`;
 }
 
 function getModuleStatus(news, price) {
@@ -384,6 +446,8 @@ function renderNickelPrice(price) {
     return renderEmpty("Nickel price data is unavailable.");
   }
 
+  const priceLabel = price.status === "mock" ? "Mock nickel price (not official LME)" : "Current LME nickel price";
+
   return `
     <section class="panel">
       <div class="section-heading">
@@ -391,11 +455,12 @@ function renderNickelPrice(price) {
         <div class="meta-row">
           ${statusBadge(price.status)}
           <span>${escapeHTML(price.source)}</span>
+          <span>Auto-check: ${autoRefreshLabel()}</span>
         </div>
       </div>
       <div class="monitor-grid">
         <div class="price-card">
-          <span class="price-label">Current LME nickel price</span>
+          <span class="price-label">${priceLabel}</span>
           <div class="price-value">${formatPrice(price.latest.price)}</div>
           <div class="price-subtitle">${escapeHTML(price.currency)}/${escapeHTML(price.unit)} | ${formatDate(price.latest.date)}</div>
           <div class="change-grid">
