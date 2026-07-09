@@ -289,7 +289,7 @@ function getNickelPricePayload() {
   // to the response shape below before returning it to the browser.
   return {
     commodity: "Nickel",
-    source: "Mock / Metals API / LME licensed source",
+    source: "Generated mock data - not official LME",
     status: "mock",
     currency: "USD",
     unit: "t",
@@ -504,6 +504,7 @@ async function getNewsPayload(commodityKey) {
 }
 
 app.get("/api/nickel/price", (req, res) => {
+  res.set("Cache-Control", "no-store");
   res.json(getNickelPricePayload());
 });
 
