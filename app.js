@@ -173,6 +173,15 @@ function formatDateTime(dateValue) {
   }).format(date);
 }
 
+function formatAxisDate(dateValue) {
+  const date = new Date(dateValue);
+  if (Number.isNaN(date.getTime())) return "";
+  return new Intl.DateTimeFormat("en", {
+    month: "short",
+    day: "2-digit"
+  }).format(date);
+}
+
 function formatPrice(value) {
   if (value === null || value === undefined) return "N/A";
   return new Intl.NumberFormat("en", { maximumFractionDigits: 0 }).format(value);
@@ -436,31 +445,69 @@ function renderSparkline(history) {
   }
 
   const width = 720;
-  const height = 178;
-  const padding = 12;
+  const height = 238;
+  const margin = {
+    top: 18,
+    right: 22,
+    bottom: 48,
+    left: 78
+  };
   const recent = history.slice(-45);
   const prices = recent.map((point) => point.price);
-  const min = Math.min(...prices);
-  const max = Math.max(...prices);
+  const rawMin = Math.min(...prices);
+  const rawMax = Math.max(...prices);
+  const yPadding = Math.max((rawMax - rawMin) * 0.12, 100);
+  const min = Math.floor((rawMin - yPadding) / 100) * 100;
+  const max = Math.ceil((rawMax + yPadding) / 100) * 100;
   const range = max - min || 1;
+  const plotWidth = width - margin.left - margin.right;
+  const plotHeight = height - margin.top - margin.bottom;
+  const yTicks = Array.from({ length: 5 }, (_, index) => {
+    const value = min + (range / 4) * index;
+    return Math.round(value / 50) * 50;
+  });
+  const weeklyTicks = recent.filter((point, index) => index === 0 || index === recent.length - 1 || new Date(point.date).getDay() === 1);
   const points = recent.map((point, index) => {
-    const x = padding + (index / Math.max(recent.length - 1, 1)) * (width - padding * 2);
-    const y = height - padding - ((point.price - min) / range) * (height - padding * 2);
+    const x = margin.left + (index / Math.max(recent.length - 1, 1)) * plotWidth;
+    const y = margin.top + plotHeight - ((point.price - min) / range) * plotHeight;
     return `${x.toFixed(1)},${y.toFixed(1)}`;
   });
-  const areaPoints = `${padding},${height - padding} ${points.join(" ")} ${width - padding},${height - padding}`;
+  const areaPoints = `${margin.left},${margin.top + plotHeight} ${points.join(" ")} ${margin.left + plotWidth},${margin.top + plotHeight}`;
+  const xForIndex = (index) => margin.left + (index / Math.max(recent.length - 1, 1)) * plotWidth;
+  const yForPrice = (price) => margin.top + plotHeight - ((price - min) / range) * plotHeight;
 
   return `
-    <svg viewBox="0 0 ${width} ${height}" role="img" aria-label="Nickel recent price sparkline">
-      <line class="axis-line" x1="${padding}" y1="${padding}" x2="${width - padding}" y2="${padding}"></line>
-      <line class="axis-line" x1="${padding}" y1="${height / 2}" x2="${width - padding}" y2="${height / 2}"></line>
-      <line class="axis-line" x1="${padding}" y1="${height - padding}" x2="${width - padding}" y2="${height - padding}"></line>
+    <svg viewBox="0 0 ${width} ${height}" role="img" aria-label="LME nickel price chart with weekly date axis and price axis">
+      ${yTicks
+        .map((tick) => {
+          const y = yForPrice(tick);
+          return `
+            <line class="axis-grid" x1="${margin.left}" y1="${y}" x2="${margin.left + plotWidth}" y2="${y}"></line>
+            <text class="axis-tick y-tick" x="${margin.left - 10}" y="${y + 4}" text-anchor="end">${formatPrice(tick)}</text>
+          `;
+        })
+        .join("")}
+      ${weeklyTicks
+        .map((tick) => {
+          const index = recent.findIndex((point) => point.date === tick.date);
+          const x = xForIndex(index);
+          const isEdge = index === 0 || index === recent.length - 1;
+          return `
+            <line class="axis-tick-line" x1="${x}" y1="${margin.top + plotHeight}" x2="${x}" y2="${margin.top + plotHeight + 6}"></line>
+            <text class="axis-tick x-tick ${isEdge ? "edge-tick" : ""}" x="${x}" y="${margin.top + plotHeight + 24}" text-anchor="middle">${formatAxisDate(tick.date)}</text>
+          `;
+        })
+        .join("")}
+      <line class="axis-line" x1="${margin.left}" y1="${margin.top}" x2="${margin.left}" y2="${margin.top + plotHeight}"></line>
+      <line class="axis-line" x1="${margin.left}" y1="${margin.top + plotHeight}" x2="${margin.left + plotWidth}" y2="${margin.top + plotHeight}"></line>
+      <text class="axis-title y-axis-title" x="18" y="${margin.top + plotHeight / 2}" text-anchor="middle" transform="rotate(-90 18 ${margin.top + plotHeight / 2})">LME nickel price, USD/t</text>
+      <text class="axis-title x-axis-title" x="${margin.left + plotWidth / 2}" y="${height - 8}" text-anchor="middle">Date, weekly major ticks</text>
       <polygon class="sparkline-area" points="${areaPoints}"></polygon>
       <polyline class="sparkline-path" points="${points.join(" ")}"></polyline>
     </svg>
     <div class="meta-row">
-      <span>Low ${formatPrice(min)} USD/t</span>
-      <span>High ${formatPrice(max)} USD/t</span>
+      <span>Low ${formatPrice(rawMin)} USD/t</span>
+      <span>High ${formatPrice(rawMax)} USD/t</span>
     </div>
   `;
 }
