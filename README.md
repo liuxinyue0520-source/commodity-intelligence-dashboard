@@ -77,7 +77,7 @@ Never place API keys in `app.js` or any frontend file. Browser-only API integrat
 
 `GET /api/nickel/price`
 
-Returns mock LME-style nickel price data with current price, recent history, and w/w, m/m, q/q changes. The change logic compares the latest price with the nearest available trading day around 7, 30, and 90 calendar days before the latest date.
+Returns generated mock nickel price data with current price, recent history, and w/w, m/m, q/q changes. This data is not official LME data and should be replaced before analytical use. The change logic compares the latest price with the nearest available trading day around 7, 30, and 90 calendar days before the latest date.
 
 `GET /api/news?commodity=nickel`
 
@@ -95,13 +95,19 @@ All endpoints work in mock mode without API keys. If `NEWS_API_KEY` exists, the 
 
 ## Replacing Mock LME Nickel Data
 
-Official LME data usually requires licensed access. To replace the mock data:
+Official LME data usually requires licensed access. The LME website shows day-delayed nickel data publicly, while live prices require LMElive or an approved/licensed data route. To replace the mock data:
 
 1. Add the provider key to `.env`, for example `METALS_API_KEY=...`.
 2. In `server.js`, replace `buildNickelHistory()` or `getNickelPricePayload()` with a server-side provider request.
 3. Normalize the provider response to the existing `/api/nickel/price` shape.
 4. Keep the price-change calculation on the backend so the browser receives ready-to-render values.
 5. Return `status: "live"` or `status: "delayed"` based on the provider license and data timing.
+
+## Nickel Price Auto-Refresh
+
+The Nickel module automatically checks `/api/nickel/price` every 5 minutes while the Nickel module is open. If a real provider is connected and a newly confirmed LME price appears in the endpoint response, the chart updates without a page reload.
+
+This is polling, not a true exchange stream. For immediate tick-by-tick updates, use a licensed streaming provider or LMElive-style integration and adapt the backend to receive provider updates securely.
 
 ## Adding More Commodities
 
