@@ -98,10 +98,51 @@ All endpoints work in mock mode without API keys. If `NEWS_API_KEY` exists, the 
 Official LME data usually requires licensed access. The LME website shows day-delayed nickel data publicly, while live prices require LMElive or an approved/licensed data route. To replace the mock data:
 
 1. Add the provider key to `.env`, for example `METALS_API_KEY=...`.
-2. In `server.js`, replace `buildNickelHistory()` or `getNickelPricePayload()` with a server-side provider request.
-3. Normalize the provider response to the existing `/api/nickel/price` shape.
-4. Keep the price-change calculation on the backend so the browser receives ready-to-render values.
-5. Return `status: "live"` or `status: "delayed"` based on the provider license and data timing.
+2. Add the provider URL settings:
+
+```bash
+METALS_API_KEY=your_provider_key
+METALS_PROVIDER_BASE_URL=https://provider.example.com/api/
+METALS_PROVIDER_NICKEL_PATH=/nickel
+METALS_PROVIDER_AUTH_HEADER=Authorization
+METALS_PROVIDER_AUTH_SCHEME=Bearer
+METALS_PROVIDER_STATUS=delayed
+```
+
+3. Confirm the provider returns JSON. The built-in adapter supports either the dashboard's native shape:
+
+```json
+{
+  "commodity": "Nickel",
+  "source": "Licensed provider",
+  "status": "delayed",
+  "currency": "USD",
+  "unit": "t",
+  "latest": {
+    "date": "2026-07-09",
+    "price": 16424
+  },
+  "history": [
+    {
+      "date": "2026-07-09",
+      "price": 16424
+    }
+  ],
+  "changes": {
+    "wow": { "absolute": 0, "percent": 0 },
+    "mom": { "absolute": 0, "percent": 0 },
+    "qoq": { "absolute": 0, "percent": 0 }
+  }
+}
+```
+
+Or a common provider shape where history is in `history`, `prices`, `data`, or `results`, and price fields are named `price`, `value`, `close`, `settlement`, or `last`.
+
+4. If your licensed provider uses different field names, edit `normalizeProviderHistory()` and `normalizeNickelProviderPayload()` in `server.js`.
+5. Keep the price-change calculation on the backend so the browser receives ready-to-render values.
+6. Return `status: "live"` or `status: "delayed"` based on the provider license and data timing.
+
+In Render, add the same variables under **Environment**. Do not put provider keys in `app.js`, `index.html`, or any browser file.
 
 ## Nickel Price Auto-Refresh
 
