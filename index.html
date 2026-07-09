@@ -3,47 +3,1007 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Commodity Intelligence Dashboard</title>
-    <link rel="stylesheet" href="styles.css" />
+    <title>Commodity Intelligence Dashboard | Trading Desk Prototype</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+      :root {
+        color-scheme: dark;
+        --desk-bg: #07111f;
+        --desk-panel: #0d1b2d;
+        --desk-panel-2: #10243a;
+        --desk-line: rgba(148, 163, 184, 0.24);
+        --desk-text: #e5edf7;
+        --desk-muted: #8ea4bb;
+        --green: #10b981;
+        --amber: #f59e0b;
+        --red: #ef4444;
+        --teal: #14b8a6;
+      }
+
+      body {
+        min-width: 320px;
+        background:
+          radial-gradient(circle at 18% -8%, rgba(20, 184, 166, 0.18), transparent 30%),
+          radial-gradient(circle at 88% 0%, rgba(99, 102, 241, 0.14), transparent 28%),
+          var(--desk-bg);
+        color: var(--desk-text);
+        font-family:
+          Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+          sans-serif;
+      }
+
+      .desk-card {
+        border: 1px solid var(--desk-line);
+        border-radius: 8px;
+        background: linear-gradient(180deg, rgba(16, 36, 58, 0.96), rgba(11, 25, 42, 0.96));
+        box-shadow: 0 24px 70px rgba(0, 0, 0, 0.24);
+      }
+
+      .compact-input {
+        width: 100%;
+        border: 1px solid rgba(148, 163, 184, 0.28);
+        border-radius: 6px;
+        background: #071421;
+        padding: 8px 9px;
+        color: #e8f1fb;
+        outline: none;
+      }
+
+      .compact-input:focus {
+        border-color: var(--teal);
+        box-shadow: 0 0 0 2px rgba(20, 184, 166, 0.16);
+      }
+
+      .field-label {
+        display: flex;
+        justify-content: space-between;
+        gap: 8px;
+        color: #9fb0c3;
+        font-size: 12px;
+        font-weight: 650;
+      }
+
+      .metric-box {
+        border: 1px solid rgba(148, 163, 184, 0.22);
+        border-radius: 7px;
+        background: rgba(7, 20, 33, 0.78);
+        padding: 10px;
+      }
+
+      .metric-label {
+        color: #94a3b8;
+        font-size: 11px;
+        font-weight: 720;
+        text-transform: uppercase;
+      }
+
+      .metric-value {
+        margin-top: 3px;
+        font-size: 18px;
+        font-weight: 800;
+      }
+
+      .signal-green {
+        border-color: rgba(16, 185, 129, 0.45);
+        background: rgba(16, 185, 129, 0.13);
+        color: #bbf7d0;
+      }
+
+      .signal-amber {
+        border-color: rgba(245, 158, 11, 0.45);
+        background: rgba(245, 158, 11, 0.13);
+        color: #fde68a;
+      }
+
+      .signal-red {
+        border-color: rgba(239, 68, 68, 0.48);
+        background: rgba(239, 68, 68, 0.14);
+        color: #fecaca;
+      }
+
+      .signal-strong-red {
+        border-color: rgba(248, 113, 113, 0.72);
+        background: linear-gradient(90deg, rgba(127, 29, 29, 0.72), rgba(239, 68, 68, 0.18));
+        color: #fee2e2;
+      }
+
+      .matrix-cell {
+        min-width: 88px;
+        border: 1px solid rgba(148, 163, 184, 0.14);
+        padding: 8px;
+        text-align: right;
+        font-size: 12px;
+        font-weight: 800;
+      }
+
+      .desk-tab.active,
+      .main-tab.active {
+        border-color: rgba(20, 184, 166, 0.55);
+        background: rgba(20, 184, 166, 0.18);
+        color: #ccfbf1;
+      }
+
+      .toggle {
+        accent-color: var(--teal);
+      }
+
+      details > summary {
+        cursor: pointer;
+      }
+    </style>
   </head>
   <body>
-    <div class="app-shell">
-      <header class="topbar">
+    <div class="mx-auto max-w-[1500px] px-4 py-5 md:px-6">
+      <header class="mb-4 flex flex-col gap-4 border-b border-slate-700/50 pb-4 lg:flex-row lg:items-end lg:justify-between">
         <div>
-          <p class="eyebrow">Research terminal</p>
-          <h1>Commodity Intelligence Dashboard</h1>
+          <p class="text-xs font-bold uppercase tracking-[0.18em] text-teal-300">Prototype trading terminal</p>
+          <h1 class="mt-1 text-2xl font-black tracking-tight md:text-4xl">Commodity Intelligence Dashboard</h1>
+          <p class="mt-2 max-w-4xl text-sm text-slate-400">
+            Nickel, chrome, and molybdenum desk view. Demo assumptions are editable; outputs are indicative and not live market data.
+          </p>
         </div>
-        <div class="topbar-actions">
-          <div class="date-chip">
-            <span class="date-label">Session date</span>
-            <strong id="sessionDate">--</strong>
+        <div class="grid grid-cols-2 gap-2 text-xs text-slate-300 md:grid-cols-3">
+          <div class="desk-card px-3 py-2">
+            <div class="text-slate-500">Session</div>
+            <div id="sessionTime" class="font-bold text-slate-100">--</div>
           </div>
-          <button class="icon-button" id="refreshButton" type="button" aria-label="Refresh data">
-            <span class="spinner" aria-hidden="true"></span>
-            <span>Refresh Data</span>
+          <div class="desk-card px-3 py-2">
+            <div class="text-slate-500">Data Mode</div>
+            <div class="font-bold text-amber-300">Editable assumptions</div>
+          </div>
+          <button id="copyDeskSummaryBtn" class="desk-card px-3 py-2 text-left font-bold text-teal-200 hover:border-teal-400">
+            Copy Desk Summary
           </button>
         </div>
       </header>
 
-      <aside class="mock-banner is-hidden" id="mockBanner">
-        Mock data is active. Add server-side API keys to use external sources without exposing credentials.
-      </aside>
-
-      <nav class="module-tabs" aria-label="Commodity modules">
-        <button class="tab-button active" type="button" data-route="dashboard">Dashboard</button>
-        <button class="tab-button" type="button" data-route="nickel">Nickel</button>
-        <button class="tab-button" type="button" data-route="chrome">Chrome</button>
-        <button class="tab-button" type="button" data-route="molybdenum">Molybdenum</button>
+      <nav class="mb-4 flex gap-2 overflow-x-auto">
+        <button class="main-tab active rounded-md border border-slate-700 px-4 py-2 text-sm font-bold text-slate-300" data-main-tab="nickel">Nickel</button>
+        <button class="main-tab rounded-md border border-slate-700 px-4 py-2 text-sm font-bold text-slate-300" data-main-tab="chrome">Chrome</button>
+        <button class="main-tab rounded-md border border-slate-700 px-4 py-2 text-sm font-bold text-slate-300" data-main-tab="molybdenum">Molybdenum</button>
       </nav>
 
-      <main id="app" tabindex="-1">
-        <section class="loading-panel">
-          <span class="spinner large" aria-hidden="true"></span>
-          <p>Loading market workspace...</p>
+      <main>
+        <section id="nickel" class="main-panel space-y-4">
+          <section class="desk-card p-4">
+            <div class="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
+              <div>
+                <h2 class="text-xl font-black">Nickel Module</h2>
+                <p class="mt-1 text-sm text-slate-400">
+                  Price monitor, industry news, and desk calculators for RKEF margin, HPAL cost pressure, and ShFE-LME import arbitrage.
+                </p>
+              </div>
+              <div class="rounded-md border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs font-semibold text-amber-100">
+                This is a prototype trading-desk calculator. Outputs are indicative and depend on user-input assumptions, commercial terms, and verified market data.
+              </div>
+            </div>
+          </section>
+
+          <section class="grid gap-4 lg:grid-cols-[0.8fr_1.2fr]">
+            <article class="desk-card p-4">
+              <div class="flex items-center justify-between gap-3">
+                <h3 class="font-black">LME Nickel Price Monitor</h3>
+                <span class="rounded-full bg-slate-700/70 px-2 py-1 text-xs font-bold text-slate-300">Demo</span>
+              </div>
+              <p class="mt-2 text-xs text-slate-400">
+                Placeholder monitor. Replace with verified data source before use. The trading tools below use user-editable assumptions, not this panel.
+              </p>
+              <div class="mt-4 grid grid-cols-2 gap-3">
+                <div class="metric-box">
+                  <div class="metric-label">Reference price</div>
+                  <div class="metric-value text-teal-200">15,000</div>
+                  <div class="text-xs text-slate-500">USD/t Ni</div>
+                </div>
+                <div class="metric-box">
+                  <div class="metric-label">Status</div>
+                  <div class="metric-value text-amber-300">Editable</div>
+                  <div class="text-xs text-slate-500">Assumption only</div>
+                </div>
+              </div>
+            </article>
+
+            <article class="desk-card p-4">
+              <div class="flex items-center justify-between gap-3">
+                <h3 class="font-black">Daily Nickel Industry News</h3>
+                <span class="rounded-full bg-slate-700/70 px-2 py-1 text-xs font-bold text-slate-300">Mock cards</span>
+              </div>
+              <div class="mt-3 grid gap-3 md:grid-cols-3">
+                <div class="metric-box">
+                  <div class="metric-label">Upstream ore</div>
+                  <p class="mt-2 text-sm text-slate-300">Monitor RKAB approvals, saprolite premiums, and Indonesia ore procurement tightness.</p>
+                </div>
+                <div class="metric-box">
+                  <div class="metric-label">Intermediates</div>
+                  <p class="mt-2 text-sm text-slate-300">Track MHP, matte, sulphate payability, and conversion margin signals.</p>
+                </div>
+                <div class="metric-box">
+                  <div class="metric-label">Downstream</div>
+                  <p class="mt-2 text-sm text-slate-300">Watch stainless, EV precursor orders, and NPI-to-LME discount behavior.</p>
+                </div>
+              </div>
+            </article>
+          </section>
+
+          <section class="desk-card p-4" id="deskTools">
+            <div class="mb-4 flex flex-col gap-3 xl:flex-row xl:items-end xl:justify-between">
+              <div>
+                <p class="text-xs font-bold uppercase tracking-[0.16em] text-teal-300">Nickel Trading Desk Tools</p>
+                <h2 class="mt-1 text-2xl font-black">Margin, Cost Pressure, and Physical Arb Console</h2>
+              </div>
+              <div class="grid gap-2 md:grid-cols-3 xl:min-w-[760px]">
+                <div id="rkefSummarySignal" class="rounded-md border px-3 py-2 text-xs font-bold">RKEF margin: --</div>
+                <div id="hpalSummarySignal" class="rounded-md border px-3 py-2 text-xs font-bold">HPAL margin: --</div>
+                <div id="arbSummarySignal" class="rounded-md border px-3 py-2 text-xs font-bold">Import arb: --</div>
+              </div>
+            </div>
+
+            <div class="mb-4 flex gap-2 overflow-x-auto">
+              <button class="desk-tab active rounded-md border border-slate-700 px-3 py-2 text-sm font-bold text-slate-300" data-desk-tab="rkef">RKEF Margin</button>
+              <button class="desk-tab rounded-md border border-slate-700 px-3 py-2 text-sm font-bold text-slate-300" data-desk-tab="hpal">HPAL Cost Matrix</button>
+              <button class="desk-tab rounded-md border border-slate-700 px-3 py-2 text-sm font-bold text-slate-300" data-desk-tab="arb">ShFE-LME Arb</button>
+            </div>
+
+            <div class="mb-4 grid gap-3 rounded-md border border-slate-700 bg-slate-950/40 p-3 lg:grid-cols-[180px_1fr]">
+              <label>
+                <span class="field-label">Desk USD/CNY <em>FX</em></span>
+                <input class="compact-input fx-input" id="deskFx" type="number" step="0.01" value="7.25" />
+              </label>
+              <div>
+                <div class="mb-2 text-xs font-bold uppercase tracking-[0.14em] text-slate-400">Unit conversion helper</div>
+                <div class="grid gap-2 md:grid-cols-2">
+                  <label><span class="field-label">USD/t input <em>editable</em></span><input class="compact-input converter-input" id="converterUsd" type="number" value="15000" /></label>
+                  <label><span class="field-label">RMB/t equivalent <em>editable</em></span><input class="compact-input converter-input" id="converterRmb" type="number" value="108750" /></label>
+                </div>
+                <p class="mt-2 text-xs text-slate-500">Metal price fields below can be entered in either USD/t or RMB/t. Paired fields convert instantly using this FX assumption.</p>
+              </div>
+            </div>
+
+            <section id="rkefPanel" class="desk-panel">
+              <div class="grid gap-4 xl:grid-cols-[430px_1fr]">
+                <article class="desk-card p-4">
+                  <div class="mb-3 flex items-center justify-between">
+                    <h3 class="font-black">Indonesian RKEF Margin Simulator</h3>
+                    <button class="rounded-md border border-slate-600 px-2 py-1 text-xs font-bold text-slate-300 hover:border-teal-400" data-reset="rkef">Reset Assumptions</button>
+                  </div>
+                  <div class="grid gap-3 md:grid-cols-2 xl:grid-cols-1">
+                    <label><span class="field-label">LME Nickel Price <em>USD/t</em></span><input class="compact-input rkef-input currency-input" id="rkefLme" data-pair="rkefLmeRmb" data-currency="usd" type="number" value="15000" /></label>
+                    <label><span class="field-label">LME Nickel Price <em>RMB/t</em></span><input class="compact-input rkef-input currency-input" id="rkefLmeRmb" data-pair="rkefLme" data-currency="rmb" type="number" value="108750" /></label>
+                    <label><span class="field-label">Current NPI Spot Price <em>USD/t Ni</em></span><input class="compact-input rkef-input currency-input" id="rkefNpi" data-pair="rkefNpiRmb" data-currency="usd" type="number" value="12500" /></label>
+                    <label><span class="field-label">Current NPI Spot Price <em>RMB/t Ni</em></span><input class="compact-input rkef-input currency-input" id="rkefNpiRmb" data-pair="rkefNpi" data-currency="rmb" type="number" value="90625" /></label>
+                    <label><span class="field-label">Monthly HMA / HPM Ore Price <em>USD/wmt</em></span><input class="compact-input rkef-input" id="rkefHma" type="number" value="45" /></label>
+                    <label><span class="field-label">Local Saprolite Ore Premium <em>USD/wmt</em></span><input class="compact-input rkef-input" id="rkefPremium" type="number" value="18" /></label>
+                    <label><span class="field-label">Saprolite Ore Grade <em>%</em></span><input class="compact-input rkef-input" id="rkefGrade" type="number" step="0.01" value="1.6" /></label>
+                    <label><span class="field-label">Ore Moisture <em>%</em></span><input class="compact-input rkef-input" id="rkefMoisture" type="number" step="0.1" value="35" /></label>
+                    <label><span class="field-label">Nickel Recovery Rate <em>%</em></span><input class="compact-input rkef-input" id="rkefRecovery" type="number" step="0.1" value="90" /></label>
+                    <label><span class="field-label">RKEF Conversion Cost <em>USD/t Ni</em></span><input class="compact-input rkef-input" id="rkefConversion" type="number" value="6500" /></label>
+                    <label><span class="field-label">Logistics and Other Cost <em>USD/t Ni</em></span><input class="compact-input rkef-input" id="rkefLogistics" type="number" value="800" /></label>
+                  </div>
+                </article>
+
+                <article class="space-y-4">
+                  <div id="rkefSignal" class="rounded-md border px-4 py-3 text-sm font-bold">--</div>
+                  <div class="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
+                    <div class="metric-box"><div class="metric-label">Effective saprolite ore cost</div><div id="rkefEffectiveOre" class="metric-value">--</div></div>
+                    <div class="metric-box"><div class="metric-label">Ore cost / recovered Ni</div><div id="rkefOreCost" class="metric-value">--</div></div>
+                    <div class="metric-box"><div class="metric-label">NPI production cost floor</div><div id="rkefCostFloor" class="metric-value">--</div></div>
+                    <div class="metric-box"><div class="metric-label">Current NPI spot</div><div id="rkefNpiOut" class="metric-value">--</div></div>
+                    <div class="metric-box"><div class="metric-label">RKEF smelter margin</div><div id="rkefMargin" class="metric-value">--</div></div>
+                    <div class="metric-box"><div class="metric-label">NPI-to-LME discount</div><div id="rkefDiscount" class="metric-value">--</div></div>
+                    <div class="metric-box"><div class="metric-label">Discount percentage</div><div id="rkefDiscountPct" class="metric-value">--</div></div>
+                  </div>
+                  <div class="desk-card p-3">
+                    <h4 class="mb-2 text-sm font-black">Saprolite Premium Sensitivity</h4>
+                    <div id="rkefSensitivity" class="overflow-x-auto"></div>
+                  </div>
+                  <div class="desk-card p-3">
+                    <h4 class="mb-2 text-sm font-black">Interpretation</h4>
+                    <p id="rkefInterpretation" class="text-sm leading-6 text-slate-300">--</p>
+                  </div>
+                  <details class="desk-card p-3 text-sm text-slate-400">
+                    <summary class="font-bold text-slate-200">Formula notes</summary>
+                    <p class="mt-2">
+                      Effective ore price = HMA/HPM + premium. Dry ore equivalent = effective ore price / (1 - moisture).
+                      Recovered nickel factor = grade x recovery. Cost floor = ore cost per recovered Ni + conversion + logistics.
+                    </p>
+                  </details>
+                </article>
+              </div>
+            </section>
+
+            <section id="hpalPanel" class="desk-panel hidden">
+              <div class="grid gap-4 xl:grid-cols-[430px_1fr]">
+                <article class="desk-card p-4">
+                  <div class="mb-3 flex items-center justify-between">
+                    <h3 class="font-black">HPAL Multi-Mineral HPM Cost Impact Matrix</h3>
+                    <button class="rounded-md border border-slate-600 px-2 py-1 text-xs font-bold text-slate-300 hover:border-teal-400" data-reset="hpal">Reset Assumptions</button>
+                  </div>
+                  <div class="mb-3 rounded-md border border-slate-700 bg-slate-950/40 p-2 text-xs text-slate-400">
+                    Example market participants: Huayou, Lygend, CNGR, GEM. These are labels only, not company-specific cost estimates.
+                  </div>
+                  <div class="grid gap-3 md:grid-cols-2 xl:grid-cols-1">
+                    <label><span class="field-label">LME Nickel Price <em>USD/t</em></span><input class="compact-input hpal-input currency-input" id="hpalLme" data-pair="hpalLmeRmb" data-currency="usd" type="number" value="15000" /></label>
+                    <label><span class="field-label">LME Nickel Price <em>RMB/t</em></span><input class="compact-input hpal-input currency-input" id="hpalLmeRmb" data-pair="hpalLme" data-currency="rmb" type="number" value="108750" /></label>
+                    <label><span class="field-label">Cobalt Spot Price <em>USD/t</em></span><input class="compact-input hpal-input currency-input" id="hpalCobalt" data-pair="hpalCobaltRmb" data-currency="usd" type="number" value="30000" /></label>
+                    <label><span class="field-label">Cobalt Spot Price <em>RMB/t</em></span><input class="compact-input hpal-input currency-input" id="hpalCobaltRmb" data-pair="hpalCobalt" data-currency="rmb" type="number" value="217500" /></label>
+                    <label><span class="field-label">Iron Reference Value <em>USD/t</em></span><input class="compact-input hpal-input currency-input" id="hpalIron" data-pair="hpalIronRmb" data-currency="usd" type="number" value="100" /></label>
+                    <label><span class="field-label">Iron Reference Value <em>RMB/t</em></span><input class="compact-input hpal-input currency-input" id="hpalIronRmb" data-pair="hpalIron" data-currency="rmb" type="number" value="725" /></label>
+                    <label><span class="field-label">Limonite Nickel Grade <em>%</em></span><input class="compact-input hpal-input" id="hpalNiGrade" type="number" step="0.01" value="1.2" /></label>
+                    <label><span class="field-label">Limonite Cobalt Grade <em>%</em></span><input class="compact-input hpal-input" id="hpalCoGrade" type="number" step="0.01" value="0.12" /></label>
+                    <label><span class="field-label">Limonite Iron Grade <em>%</em></span><input class="compact-input hpal-input" id="hpalFeGrade" type="number" step="0.1" value="40" /></label>
+                    <label><span class="field-label">Ore Moisture <em>%</em></span><input class="compact-input hpal-input" id="hpalMoisture" type="number" step="0.1" value="35" /></label>
+                    <label><span class="field-label">Nickel Payability <em>%</em></span><input class="compact-input hpal-input" id="hpalNiPay" type="number" step="0.1" value="75" /></label>
+                    <label><span class="field-label">Cobalt Payability <em>%</em></span><input class="compact-input hpal-input" id="hpalCoPay" type="number" step="0.1" value="70" /></label>
+                    <label><span class="field-label">Iron Payability <em>%</em></span><input class="compact-input hpal-input" id="hpalFePay" type="number" step="0.1" value="5" /></label>
+                    <label><span class="field-label">MHP Payability vs LME Nickel <em>%</em></span><input class="compact-input hpal-input" id="hpalMhpPay" type="number" step="0.1" value="78" /></label>
+                    <label><span class="field-label">Base HPAL Processing Cost <em>USD/t Ni</em></span><input class="compact-input hpal-input" id="hpalProcessing" type="number" value="5500" /></label>
+                    <label><span class="field-label">Regulatory Premium / Penalty <em>USD/t ore</em></span><input class="compact-input hpal-input" id="hpalRegPremium" type="number" step="0.1" value="3" /></label>
+                  </div>
+                </article>
+
+                <article class="space-y-4">
+                  <div id="hpalSignal" class="rounded-md border px-4 py-3 text-sm font-bold">--</div>
+                  <div class="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
+                    <div class="metric-box"><div class="metric-label">Nickel value contribution</div><div id="hpalNiValue" class="metric-value">--</div></div>
+                    <div class="metric-box"><div class="metric-label">Cobalt value contribution</div><div id="hpalCoValue" class="metric-value">--</div></div>
+                    <div class="metric-box"><div class="metric-label">Iron value contribution</div><div id="hpalFeValue" class="metric-value">--</div></div>
+                    <div class="metric-box"><div class="metric-label">Multi-mineral HPM cost impact</div><div id="hpalCostImpact" class="metric-value">--</div></div>
+                    <div class="metric-box"><div class="metric-label">Increase vs nickel-only</div><div id="hpalIncrease" class="metric-value">--</div></div>
+                    <div class="metric-box"><div class="metric-label">MHP implied revenue</div><div id="hpalRevenue" class="metric-value">--</div></div>
+                    <div class="metric-box"><div class="metric-label">HPAL net margin</div><div id="hpalMargin" class="metric-value">--</div></div>
+                    <div class="metric-box"><div class="metric-label">Margin squeeze</div><div id="hpalSqueeze" class="metric-value">--</div></div>
+                  </div>
+                  <div class="desk-card p-3">
+                    <h4 class="mb-2 text-sm font-black">MHP Payability x Cobalt Scenario Matrix</h4>
+                    <div id="hpalSensitivity" class="overflow-x-auto"></div>
+                  </div>
+                  <div class="desk-card p-3">
+                    <h4 class="mb-2 text-sm font-black">Interpretation</h4>
+                    <p id="hpalInterpretation" class="text-sm leading-6 text-slate-300">--</p>
+                  </div>
+                  <details class="desk-card p-3 text-sm text-slate-400">
+                    <summary class="font-bold text-slate-200">Formula notes</summary>
+                    <p class="mt-2">
+                      Multi-mineral value = nickel + cobalt + iron value components plus regulatory premium on dry basis.
+                      Cost per payable nickel is compared with MHP implied revenue after base HPAL processing cost.
+                    </p>
+                  </details>
+                </article>
+              </div>
+            </section>
+
+            <section id="arbPanel" class="desk-panel hidden">
+              <div class="grid gap-4 xl:grid-cols-[430px_1fr]">
+                <article class="desk-card p-4">
+                  <div class="mb-3 flex items-center justify-between">
+                    <h3 class="font-black">ShFE-LME Import Arbitrage & Vessel Diversion Planner</h3>
+                    <button class="rounded-md border border-slate-600 px-2 py-1 text-xs font-bold text-slate-300 hover:border-teal-400" data-reset="arb">Reset Assumptions</button>
+                  </div>
+                  <div class="grid gap-3 md:grid-cols-2 xl:grid-cols-1">
+                    <label><span class="field-label">LME Cash Nickel Price <em>USD/t</em></span><input class="compact-input arb-input currency-input" id="arbLme" data-pair="arbLmeRmb" data-currency="usd" type="number" value="15000" /></label>
+                    <label><span class="field-label">LME Cash Nickel Price <em>RMB/t</em></span><input class="compact-input arb-input currency-input" id="arbLmeRmb" data-pair="arbLme" data-currency="rmb" type="number" value="108750" /></label>
+                    <label><span class="field-label">ShFE Active Contract Price <em>RMB/t</em></span><input class="compact-input arb-input currency-input" id="arbShfe" data-pair="arbShfeUsd" data-currency="rmb" type="number" value="125000" /></label>
+                    <label><span class="field-label">ShFE Active Contract Price <em>USD/t</em></span><input class="compact-input arb-input currency-input" id="arbShfeUsd" data-pair="arbShfe" data-currency="usd" type="number" value="17241" /></label>
+                    <label><span class="field-label">USD/CNY Exchange Rate <em>rate</em></span><input class="compact-input arb-input fx-input" id="arbFx" type="number" step="0.01" value="7.25" /></label>
+                    <label><span class="field-label">Import Duty <em>%</em></span><input class="compact-input arb-input" id="arbDuty" type="number" step="0.1" value="1" /></label>
+                    <label><span class="field-label">VAT <em>%</em></span><input class="compact-input arb-input" id="arbVat" type="number" step="0.1" value="13" /></label>
+                    <label><span class="field-label">Port and Inland Logistics Cost <em>RMB/t</em></span><input class="compact-input arb-input" id="arbLogistics" type="number" value="800" /></label>
+                    <label><span class="field-label">Financing Cost <em>RMB/t</em></span><input class="compact-input arb-input" id="arbFinance" type="number" value="500" /></label>
+                    <label><span class="field-label">Ocean Freight Differential <em>USD/t</em></span><input class="compact-input arb-input" id="arbFreight" type="number" value="80" /></label>
+                    <label><span class="field-label">Western Physical Premium <em>USD/t</em></span><input class="compact-input arb-input" id="arbWestPremium" type="number" value="150" /></label>
+                    <label><span class="field-label">China Physical Premium <em>RMB/t</em></span><input class="compact-input arb-input" id="arbChinaPremium" type="number" value="1000" /></label>
+                  </div>
+                  <div class="mt-4 grid gap-2 text-sm text-slate-300">
+                    <label class="flex items-center justify-between gap-3 rounded-md border border-slate-700 bg-slate-950/40 px-3 py-2">Include VAT <input id="arbIncludeVat" class="toggle arb-input" type="checkbox" checked /></label>
+                    <label class="flex items-center justify-between gap-3 rounded-md border border-slate-700 bg-slate-950/40 px-3 py-2">Include China Physical Premium <input id="arbIncludeChinaPremium" class="toggle arb-input" type="checkbox" checked /></label>
+                    <label class="flex items-center justify-between gap-3 rounded-md border border-slate-700 bg-slate-950/40 px-3 py-2">Include Western Physical Premium <input id="arbIncludeWestPremium" class="toggle arb-input" type="checkbox" checked /></label>
+                  </div>
+                </article>
+
+                <article class="space-y-4">
+                  <div id="arbSignal" class="rounded-md border px-4 py-3 text-sm font-bold">--</div>
+                  <div class="grid gap-3 md:grid-cols-2 xl:grid-cols-5">
+                    <div class="metric-box"><div class="metric-label">LME landed cost</div><div id="arbLanded" class="metric-value">--</div></div>
+                    <div class="metric-box"><div class="metric-label">Effective China revenue</div><div id="arbRevenue" class="metric-value">--</div></div>
+                    <div class="metric-box"><div class="metric-label">Import arb RMB/t</div><div id="arbRmb" class="metric-value">--</div></div>
+                    <div class="metric-box"><div class="metric-label">Import arb USD/t</div><div id="arbUsd" class="metric-value">--</div></div>
+                    <div class="metric-box"><div class="metric-label">Vessel diversion value</div><div id="arbDiversion" class="metric-value">--</div></div>
+                  </div>
+                  <div class="desk-card p-3">
+                    <div class="mb-2 flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
+                      <h4 class="text-sm font-black">Recommended Logistics Action</h4>
+                      <button id="instructionBtn" class="rounded-md border border-teal-500/60 px-3 py-1 text-xs font-bold text-teal-100 hover:bg-teal-500/10">
+                        Generate Desk Instruction
+                      </button>
+                    </div>
+                    <p id="arbAction" class="text-sm leading-6 text-slate-300">--</p>
+                    <p id="deskInstruction" class="mt-2 hidden rounded-md border border-slate-700 bg-slate-950/50 p-3 text-sm leading-6 text-slate-200"></p>
+                  </div>
+                  <div class="desk-card p-3">
+                    <h4 class="mb-2 text-sm font-black">Landed Cost vs Revenue vs Arb</h4>
+                    <canvas id="arbChart" height="120"></canvas>
+                  </div>
+                  <details class="desk-card p-3 text-sm text-slate-400">
+                    <summary class="font-bold text-slate-200">Formula notes</summary>
+                    <p class="mt-2">
+                      Landed cost before VAT = (LME + freight + optional western premium) x USD/CNY x (1 + duty) + logistics + financing.
+                      Effective revenue = ShFE + optional China premium. Import arb = effective revenue - landed cost.
+                    </p>
+                  </details>
+                </article>
+              </div>
+            </section>
+          </section>
+        </section>
+
+        <section id="chrome" class="main-panel hidden">
+          <article class="desk-card p-5">
+            <h2 class="text-2xl font-black">Chrome Module</h2>
+            <p class="mt-2 text-slate-400">Placeholder daily industry news cards. Trading calculators remain scoped to Nickel.</p>
+            <div class="mt-4 grid gap-3 md:grid-cols-4">
+              <div class="metric-box"><div class="metric-label">Chrome ore</div><p class="mt-2 text-sm text-slate-300">UG2, Turkey, Zimbabwe, Oman flow monitor.</p></div>
+              <div class="metric-box"><div class="metric-label">Ferrochrome</div><p class="mt-2 text-sm text-slate-300">HC FeCr and charge chrome margin watch.</p></div>
+              <div class="metric-box"><div class="metric-label">Stainless linkage</div><p class="mt-2 text-sm text-slate-300">200/300 series production signals.</p></div>
+              <div class="metric-box"><div class="metric-label">Power</div><p class="mt-2 text-sm text-slate-300">Eskom, tariffs, restart, load-shedding risk.</p></div>
+            </div>
+          </article>
+        </section>
+
+        <section id="molybdenum" class="main-panel hidden">
+          <article class="desk-card p-5">
+            <h2 class="text-2xl font-black">Molybdenum Module</h2>
+            <p class="mt-2 text-slate-400">Placeholder daily industry news cards. Trading calculators remain scoped to Nickel.</p>
+            <div class="mt-4 grid gap-3 md:grid-cols-3">
+              <div class="metric-box"><div class="metric-label">Moly concentrate</div><p class="mt-2 text-sm text-slate-300">Mine supply and copper by-product flows.</p></div>
+              <div class="metric-box"><div class="metric-label">Ferromolybdenum</div><p class="mt-2 text-sm text-slate-300">FeMo, oxide, and roasting economics.</p></div>
+              <div class="metric-box"><div class="metric-label">Steel demand</div><p class="mt-2 text-sm text-slate-300">Alloy, tool, energy, shipbuilding steel demand.</p></div>
+            </div>
+          </article>
         </section>
       </main>
     </div>
 
-    <script src="app.js"></script>
+    <script>
+      const defaults = {
+        rkef: {
+          rkefLme: 15000,
+          rkefLmeRmb: 108750,
+          rkefNpi: 12500,
+          rkefNpiRmb: 90625,
+          rkefHma: 45,
+          rkefPremium: 18,
+          rkefGrade: 1.6,
+          rkefMoisture: 35,
+          rkefRecovery: 90,
+          rkefConversion: 6500,
+          rkefLogistics: 800
+        },
+        hpal: {
+          hpalLme: 15000,
+          hpalLmeRmb: 108750,
+          hpalCobalt: 30000,
+          hpalCobaltRmb: 217500,
+          hpalIron: 100,
+          hpalIronRmb: 725,
+          hpalNiGrade: 1.2,
+          hpalCoGrade: 0.12,
+          hpalFeGrade: 40,
+          hpalMoisture: 35,
+          hpalNiPay: 75,
+          hpalCoPay: 70,
+          hpalFePay: 5,
+          hpalMhpPay: 78,
+          hpalProcessing: 5500,
+          hpalRegPremium: 3
+        },
+        arb: {
+          arbLme: 15000,
+          arbLmeRmb: 108750,
+          arbShfe: 125000,
+          arbShfeUsd: 17241,
+          arbFx: 7.25,
+          arbDuty: 1,
+          arbVat: 13,
+          arbLogistics: 800,
+          arbFinance: 500,
+          arbFreight: 80,
+          arbWestPremium: 150,
+          arbChinaPremium: 1000,
+          arbIncludeVat: true,
+          arbIncludeChinaPremium: true,
+          arbIncludeWestPremium: true
+        }
+      };
+
+      let latestResults = {};
+      let arbChart;
+      let syncingCurrency = false;
+
+      const currencyPairs = [
+        { usd: "rkefLme", rmb: "rkefLmeRmb" },
+        { usd: "rkefNpi", rmb: "rkefNpiRmb" },
+        { usd: "hpalLme", rmb: "hpalLmeRmb" },
+        { usd: "hpalCobalt", rmb: "hpalCobaltRmb" },
+        { usd: "hpalIron", rmb: "hpalIronRmb" },
+        { usd: "arbLme", rmb: "arbLmeRmb" },
+        { usd: "arbShfeUsd", rmb: "arbShfe" },
+        { usd: "converterUsd", rmb: "converterRmb" }
+      ];
+
+      function number(id) {
+        return Number(document.getElementById(id).value) || 0;
+      }
+
+      function fxRate() {
+        return number("deskFx") || number("arbFx") || 7.25;
+      }
+
+      function formatConvertedValue(value, currency) {
+        const decimals = currency === "usd" && Math.abs(value) < 1000 ? 2 : 0;
+        return Number.isFinite(value) ? value.toFixed(decimals) : "0";
+      }
+
+      function findCurrencyPair(id) {
+        return currencyPairs.find((pair) => pair.usd === id || pair.rmb === id);
+      }
+
+      function syncCurrencyPair(changedId) {
+        if (syncingCurrency) return;
+        const pair = findCurrencyPair(changedId);
+        if (!pair) return;
+
+        const sourceCurrency = pair.usd === changedId ? "usd" : "rmb";
+        const source = document.getElementById(changedId);
+        const target = document.getElementById(sourceCurrency === "usd" ? pair.rmb : pair.usd);
+        if (!source || !target) return;
+
+        syncingCurrency = true;
+        const fx = Math.max(fxRate(), 0.0001);
+        const value = Number(source.value) || 0;
+        target.value = sourceCurrency === "usd"
+          ? formatConvertedValue(value * fx, "rmb")
+          : formatConvertedValue(value / fx, "usd");
+        syncingCurrency = false;
+      }
+
+      function syncAllCurrencyPairsFromUsd() {
+        currencyPairs.forEach((pair) => syncCurrencyPair(pair.usd));
+      }
+
+      function syncFxInputs(changedId) {
+        const deskFx = document.getElementById("deskFx");
+        const arbFx = document.getElementById("arbFx");
+        const source = document.getElementById(changedId);
+        if (!deskFx || !arbFx || !source) return;
+
+        syncingCurrency = true;
+        if (changedId === "deskFx") {
+          arbFx.value = source.value;
+        } else {
+          deskFx.value = source.value;
+        }
+        syncingCurrency = false;
+        syncAllCurrencyPairsFromUsd();
+      }
+
+      function checked(id) {
+        return document.getElementById(id).checked;
+      }
+
+      function money(value, currency = "") {
+        const sign = value < 0 ? "-" : "";
+        return `${sign}${currency}${Math.abs(value).toLocaleString("en-US", { maximumFractionDigits: 0 })}`;
+      }
+
+      function pct(value) {
+        return `${(value * 100).toFixed(1)}%`;
+      }
+
+      function setText(id, text, className) {
+        const el = document.getElementById(id);
+        el.textContent = text;
+        if (className) {
+          el.className = `metric-value ${className}`;
+        }
+      }
+
+      function signalClass(level) {
+        return {
+          green: "signal-green",
+          amber: "signal-amber",
+          red: "signal-red",
+          strongRed: "signal-strong-red"
+        }[level];
+      }
+
+      function marginColor(value) {
+        if (value > 500) return "signal-green";
+        if (value >= 0) return "signal-amber";
+        if (value < -500) return "signal-strong-red";
+        return "signal-red";
+      }
+
+      function hpalColor(value) {
+        if (value > 1000) return "signal-green";
+        if (value >= 0) return "signal-amber";
+        return "signal-red";
+      }
+
+      function arbColor(value) {
+        if (value > 200) return "signal-green";
+        if (value >= -200) return "signal-amber";
+        if (value < -400) return "signal-strong-red";
+        return "signal-red";
+      }
+
+      function applySignal(id, text, level) {
+        const el = document.getElementById(id);
+        el.className = `rounded-md border px-4 py-3 text-sm font-bold ${signalClass(level)}`;
+        el.textContent = text;
+      }
+
+      function applySummarySignal(id, text, className) {
+        const el = document.getElementById(id);
+        el.className = `rounded-md border px-3 py-2 text-xs font-bold ${className}`;
+        el.textContent = text;
+      }
+
+      function calculateRkefMargin(overrides = {}) {
+        const lme = overrides.lme ?? number("rkefLme");
+        const npi = overrides.npi ?? number("rkefNpi");
+        const hma = overrides.hma ?? number("rkefHma");
+        const premium = overrides.premium ?? number("rkefPremium");
+        const grade = (overrides.grade ?? number("rkefGrade")) / 100;
+        const moisture = (overrides.moisture ?? number("rkefMoisture")) / 100;
+        const recovery = (overrides.recovery ?? number("rkefRecovery")) / 100;
+        const conversion = overrides.conversion ?? number("rkefConversion");
+        const logistics = overrides.logistics ?? number("rkefLogistics");
+        const effectiveOre = hma + premium;
+        const dryOre = effectiveOre / Math.max(1 - moisture, 0.01);
+        const recoveredFactor = grade * recovery;
+        const oreCost = dryOre / Math.max(recoveredFactor, 0.0001);
+        const costFloor = oreCost + conversion + logistics;
+        const margin = npi - costFloor;
+        const discount = npi - lme;
+        const discountPct = discount / Math.max(lme, 1);
+        return { lme, npi, hma, premium, grade, moisture, recovery, conversion, logistics, effectiveOre, dryOre, recoveredFactor, oreCost, costFloor, margin, discount, discountPct };
+      }
+
+      function renderRkefSensitivity(base) {
+        const premiums = [10, 15, 20, 25, 30];
+        const npiScenarios = [
+          { label: "-500", value: base.npi - 500 },
+          { label: "Base", value: base.npi },
+          { label: "+500", value: base.npi + 500 }
+        ];
+        const rows = premiums.map((premium) => {
+          const cells = npiScenarios.map((scenario) => {
+            const value = calculateRkefMargin({ premium, npi: scenario.value }).margin;
+            return `<td class="matrix-cell ${marginColor(value)}">${money(value)}</td>`;
+          }).join("");
+          return `<tr><th class="matrix-cell text-left text-slate-300">${premium} USD/wmt</th>${cells}</tr>`;
+        }).join("");
+        document.getElementById("rkefSensitivity").innerHTML = `
+          <table class="w-full border-collapse text-xs">
+            <thead><tr><th class="matrix-cell text-left text-slate-400">Premium</th>${npiScenarios.map((s) => `<th class="matrix-cell text-slate-400">NPI ${s.label}</th>`).join("")}</tr></thead>
+            <tbody>${rows}</tbody>
+          </table>`;
+      }
+
+      function updateRkef() {
+        const r = calculateRkefMargin();
+        latestResults.rkef = r;
+        setText("rkefEffectiveOre", `${money(r.effectiveOre)} /wmt`);
+        setText("rkefOreCost", `${money(r.oreCost)} /t Ni`);
+        setText("rkefCostFloor", `${money(r.costFloor)} /t Ni`);
+        setText("rkefNpiOut", `${money(r.npi)} /t Ni`);
+        setText("rkefMargin", `${money(r.margin)} /t Ni`, r.margin >= 0 ? "text-emerald-300" : "text-red-300");
+        setText("rkefDiscount", `${money(r.discount)} /t`, r.discount >= 0 ? "text-emerald-300" : "text-red-300");
+        setText("rkefDiscountPct", pct(r.discountPct), r.discountPct >= 0 ? "text-emerald-300" : "text-red-300");
+        const signal = r.margin > 500
+          ? ["Positive cash margin — production likely resilient", "green"]
+          : r.margin >= 0
+            ? ["Thin margin — monitor ore premium and NPI price closely", "amber"]
+            : r.margin < -500
+              ? ["Severe margin compression — potential supply disruption risk at marginal RKEF units", "strongRed"]
+              : ["Negative cash margin — potential production cuts at high-cost RKEF operations", "red"];
+        applySignal("rkefSignal", signal[0], signal[1]);
+        renderRkefSensitivity(r);
+        document.getElementById("rkefInterpretation").textContent =
+          `Under current assumptions, the inferred RKEF margin is ${money(r.margin)} per tonne Ni. ` +
+          `${r.margin < 0 ? "This points to production-cut risk at marginal RKEF units if NPI prices do not recover or ore premiums do not ease. " : "This suggests RKEF supply is comparatively resilient, although ore premium escalation could still compress margins. "}` +
+          `The NPI-to-LME spread is ${money(r.discount)} per tonne, or ${pct(r.discountPct)}, which frames discount pressure versus refined nickel.`;
+      }
+
+      function calculateHpalMatrix(overrides = {}) {
+        const lme = overrides.lme ?? number("hpalLme");
+        const cobalt = overrides.cobalt ?? number("hpalCobalt");
+        const iron = overrides.iron ?? number("hpalIron");
+        const niGrade = (overrides.niGrade ?? number("hpalNiGrade")) / 100;
+        const coGrade = (overrides.coGrade ?? number("hpalCoGrade")) / 100;
+        const feGrade = (overrides.feGrade ?? number("hpalFeGrade")) / 100;
+        const moisture = (overrides.moisture ?? number("hpalMoisture")) / 100;
+        const niPay = (overrides.niPay ?? number("hpalNiPay")) / 100;
+        const coPay = (overrides.coPay ?? number("hpalCoPay")) / 100;
+        const fePay = (overrides.fePay ?? number("hpalFePay")) / 100;
+        const mhpPay = (overrides.mhpPay ?? number("hpalMhpPay")) / 100;
+        const processing = overrides.processing ?? number("hpalProcessing");
+        const regPremium = overrides.regPremium ?? number("hpalRegPremium");
+        const dryRegPremium = regPremium / Math.max(1 - moisture, 0.01);
+        const nickelValue = lme * niGrade * niPay;
+        const cobaltValue = cobalt * coGrade * coPay;
+        const ironValue = iron * feGrade * fePay;
+        const multiMineralOreValue = nickelValue + cobaltValue + ironValue + dryRegPremium;
+        const nickelOnlyOreValue = nickelValue + dryRegPremium;
+        const payableNiFactor = niGrade * niPay;
+        const costPerPayableNi = multiMineralOreValue / Math.max(payableNiFactor, 0.0001);
+        const nickelOnlyCost = nickelOnlyOreValue / Math.max(payableNiFactor, 0.0001);
+        const mhpRevenue = lme * mhpPay;
+        const margin = mhpRevenue - costPerPayableNi - processing;
+        const squeeze = costPerPayableNi - nickelOnlyCost;
+        return { lme, cobalt, iron, niGrade, coGrade, feGrade, moisture, niPay, coPay, fePay, mhpPay, processing, regPremium, dryRegPremium, nickelValue, cobaltValue, ironValue, multiMineralOreValue, nickelOnlyOreValue, costPerPayableNi, nickelOnlyCost, mhpRevenue, margin, squeeze };
+      }
+
+      function renderHpalSensitivity(base) {
+        const payabilities = [75, 78, 80, 82, 85];
+        const cobaltScenarios = [
+          { label: "-20%", value: base.cobalt * 0.8 },
+          { label: "Base", value: base.cobalt },
+          { label: "+20%", value: base.cobalt * 1.2 }
+        ];
+        const rows = payabilities.map((mhpPay) => {
+          const cells = cobaltScenarios.map((scenario) => {
+            const value = calculateHpalMatrix({ mhpPay, cobalt: scenario.value }).margin;
+            return `<td class="matrix-cell ${hpalColor(value)}">${money(value)}</td>`;
+          }).join("");
+          return `<tr><th class="matrix-cell text-left text-slate-300">${mhpPay}%</th>${cells}</tr>`;
+        }).join("");
+        document.getElementById("hpalSensitivity").innerHTML = `
+          <table class="w-full border-collapse text-xs">
+            <thead><tr><th class="matrix-cell text-left text-slate-400">MHP payability</th>${cobaltScenarios.map((s) => `<th class="matrix-cell text-slate-400">Co ${s.label}</th>`).join("")}</tr></thead>
+            <tbody>${rows}</tbody>
+          </table>`;
+      }
+
+      function updateHpal() {
+        const r = calculateHpalMatrix();
+        latestResults.hpal = r;
+        setText("hpalNiValue", `${money(r.nickelValue)} /dmt`);
+        setText("hpalCoValue", `${money(r.cobaltValue)} /dmt`);
+        setText("hpalFeValue", `${money(r.ironValue)} /dmt`);
+        setText("hpalCostImpact", `${money(r.costPerPayableNi)} /t Ni`);
+        setText("hpalIncrease", `${money(r.squeeze)} /t Ni`);
+        setText("hpalRevenue", `${money(r.mhpRevenue)} /t Ni`);
+        setText("hpalMargin", `${money(r.margin)} /t Ni`, r.margin >= 0 ? "text-emerald-300" : "text-red-300");
+        setText("hpalSqueeze", `${money(r.squeeze)} /t Ni`);
+        const signal = r.margin > 1000
+          ? ["Healthy HPAL margin", "green"]
+          : r.margin >= 0
+            ? ["Margin narrowing — offtake pricing sensitivity rising", "amber"]
+            : ["Negative HPAL margin indicator — MHP payability or downstream pricing must adjust", "red"];
+        applySignal("hpalSignal", signal[0], signal[1]);
+        renderHpalSensitivity(r);
+        document.getElementById("hpalInterpretation").textContent =
+          `The multi-mineral HPM assumptions imply a cost impact of ${money(r.costPerPayableNi)} per tonne payable nickel and a margin squeeze of ${money(r.squeeze)} versus nickel-only treatment. ` +
+          `${r.margin < 0 ? "This points to stronger cost pressure for HPAL operators and a need for higher MHP payability, lower ore cost, or better downstream pricing. " : "Current MHP revenue appears sufficient under these inputs, but cobalt and regulatory premium sensitivity remain important. "}` +
+          `MHP implied revenue is ${money(r.mhpRevenue)} per tonne Ni equivalent.`;
+      }
+
+      function calculateImportArb() {
+        const lme = number("arbLme");
+        const shfe = number("arbShfe");
+        const fx = number("arbFx");
+        const duty = number("arbDuty") / 100;
+        const vat = number("arbVat") / 100;
+        const logistics = number("arbLogistics");
+        const finance = number("arbFinance");
+        const freight = number("arbFreight");
+        const westPremium = number("arbWestPremium");
+        const chinaPremium = number("arbChinaPremium");
+        const includeVat = checked("arbIncludeVat");
+        const includeChinaPremium = checked("arbIncludeChinaPremium");
+        const includeWestPremium = checked("arbIncludeWestPremium");
+        const westernPremiumUsed = includeWestPremium ? westPremium : 0;
+        const chinaPremiumUsed = includeChinaPremium ? chinaPremium : 0;
+        const beforeVat = (lme + freight + westernPremiumUsed) * fx * (1 + duty) + logistics + finance;
+        const landed = includeVat ? beforeVat * (1 + vat) : beforeVat;
+        const revenue = shfe + chinaPremiumUsed;
+        const arbRmb = revenue - landed;
+        const arbUsd = arbRmb / Math.max(fx, 0.0001);
+        const diversionValue = westPremium - arbUsd;
+        return { lme, shfe, fx, duty, vat, logistics, finance, freight, westPremium, chinaPremium, includeVat, includeChinaPremium, includeWestPremium, landed, revenue, arbRmb, arbUsd, diversionValue };
+      }
+
+      function updateArbChart(r) {
+        const ctx = document.getElementById("arbChart");
+        const data = [r.landed, r.revenue, r.arbRmb];
+        if (!arbChart) {
+          arbChart = new Chart(ctx, {
+            type: "bar",
+            data: {
+              labels: ["LME landed cost", "China revenue", "Import arb"],
+              datasets: [{ data, backgroundColor: ["#38bdf8", "#14b8a6", r.arbRmb >= 0 ? "#10b981" : "#ef4444"] }]
+            },
+            options: {
+              indexAxis: "y",
+              responsive: true,
+              plugins: { legend: { display: false } },
+              scales: {
+                x: { ticks: { color: "#94a3b8" }, grid: { color: "rgba(148,163,184,.16)" } },
+                y: { ticks: { color: "#cbd5e1" }, grid: { display: false } }
+              }
+            }
+          });
+        } else {
+          arbChart.data.datasets[0].data = data;
+          arbChart.data.datasets[0].backgroundColor = ["#38bdf8", "#14b8a6", r.arbRmb >= 0 ? "#10b981" : "#ef4444"];
+          arbChart.update();
+        }
+      }
+
+      function generateDeskInstruction() {
+        const r = latestResults.arb || calculateImportArb();
+        let text;
+        if (r.arbUsd > 200) {
+          text = `Import window is ${money(r.arbUsd)} USD/t. China delivery appears economically attractive under current assumptions. Prioritize East China delivery if timing, financing, and import documentation are executable.`;
+        } else if (r.arbUsd >= -200) {
+          text = `Import window is ${money(r.arbUsd)} USD/t. China delivery is near parity; execution depends on prompt timing, financing cost, and physical premium capture.`;
+        } else if (r.arbUsd < -400 && r.westPremium > 0) {
+          text = `Import window is ${money(r.arbUsd)} USD/t. China delivery is unattractive under current assumptions. Consider redirecting spot cargo originally bound for Shanghai/Ningbo to Busan or Kaohsiung LME-approved warehouses if Western premium and warrant economics remain supportive.`;
+        } else {
+          text = `Import window is ${money(r.arbUsd)} USD/t. China import economics are negative; review diversion, storage, and Western delivery alternatives before committing cargo to East China.`;
+        }
+        const el = document.getElementById("deskInstruction");
+        el.textContent = text;
+        el.classList.remove("hidden");
+        return text;
+      }
+
+      function updateArb() {
+        const r = calculateImportArb();
+        latestResults.arb = r;
+        setText("arbLanded", `${money(r.landed)} RMB/t`);
+        setText("arbRevenue", `${money(r.revenue)} RMB/t`);
+        setText("arbRmb", `${money(r.arbRmb)} RMB/t`, r.arbRmb >= 0 ? "text-emerald-300" : "text-red-300");
+        setText("arbUsd", `${money(r.arbUsd)} USD/t`, r.arbUsd >= 0 ? "text-emerald-300" : "text-red-300");
+        setText("arbDiversion", `${money(r.diversionValue)} USD/t`);
+        const signal = r.arbUsd > 200
+          ? ["Import window open — China delivery appears economically attractive", "green"]
+          : r.arbUsd >= -200
+            ? ["Import window near parity — execution depends on timing, financing, and physical premium", "amber"]
+            : r.arbUsd < -400 && r.westPremium > 0
+              ? ["Import window deeply negative — Busan / Kaohsiung LME warehouse delivery may be more attractive", "strongRed"]
+              : ["Import window closed — consider diverting spot cargo away from East China", "red"];
+        applySignal("arbSignal", signal[0], signal[1]);
+        document.getElementById("arbAction").textContent =
+          r.arbUsd > 200
+            ? "Recommended action: keep China import route under review for execution; confirm VAT, warrant, and delivery timing."
+            : r.arbUsd >= -200
+              ? "Recommended action: hold optionality; small changes in FX, premium, or financing can swing the window."
+              : "Recommended action: review alternative delivery, bonded storage, or LME-approved warehouse options.";
+        updateArbChart(r);
+      }
+
+      function updateTradingSignals() {
+        updateRkef();
+        updateHpal();
+        updateArb();
+        const rkef = latestResults.rkef;
+        const hpal = latestResults.hpal;
+        const arb = latestResults.arb;
+        applySummarySignal("rkefSummarySignal", `RKEF margin: ${money(rkef.margin)} /t`, marginColor(rkef.margin));
+        applySummarySignal("hpalSummarySignal", `HPAL margin: ${money(hpal.margin)} /t`, hpalColor(hpal.margin));
+        applySummarySignal("arbSummarySignal", `Import arb: ${money(arb.arbUsd)} /t`, arbColor(arb.arbUsd));
+      }
+
+      async function copyDeskSummary() {
+        const rkef = latestResults.rkef || calculateRkefMargin();
+        const hpal = latestResults.hpal || calculateHpalMatrix();
+        const arb = latestResults.arb || calculateImportArb();
+        const flags = [
+          rkef.margin < 0 ? "RKEF margin compression" : null,
+          hpal.margin < 0 ? "HPAL margin pressure" : null,
+          arb.arbUsd < -200 ? "China import window closed" : null
+        ].filter(Boolean);
+        const summary =
+          `Nickel Desk Summary\n` +
+          `RKEF margin: ${money(rkef.margin)} USD/t Ni\n` +
+          `HPAL margin indicator: ${money(hpal.margin)} USD/t Ni\n` +
+          `ShFE-LME import arb: ${money(arb.arbUsd)} USD/t\n` +
+          `Main risk flag: ${flags[0] || "No severe risk flag under current assumptions"}\n` +
+          `Timestamp: ${new Date().toLocaleString()}\n` +
+          `Disclaimer: Illustrative calculation based on user-input assumptions.`;
+        try {
+          await navigator.clipboard.writeText(summary);
+          document.getElementById("copyDeskSummaryBtn").textContent = "Copied";
+          setTimeout(() => (document.getElementById("copyDeskSummaryBtn").textContent = "Copy Desk Summary"), 1200);
+        } catch {
+          window.prompt("Copy desk summary:", summary);
+        }
+      }
+
+      function resetModule(module) {
+        Object.entries(defaults[module]).forEach(([id, value]) => {
+          const el = document.getElementById(id);
+          if (!el) return;
+          if (el.type === "checkbox") {
+            el.checked = value;
+          } else {
+            el.value = value;
+          }
+        });
+        if (module === "arb") {
+          document.getElementById("deskFx").value = document.getElementById("arbFx").value;
+        }
+        syncAllCurrencyPairsFromUsd();
+        updateTradingSignals();
+      }
+
+      function bindNavigation() {
+        document.querySelectorAll(".main-tab").forEach((button) => {
+          button.addEventListener("click", () => {
+            document.querySelectorAll(".main-tab").forEach((tab) => tab.classList.remove("active"));
+            document.querySelectorAll(".main-panel").forEach((panel) => panel.classList.add("hidden"));
+            button.classList.add("active");
+            document.getElementById(button.dataset.mainTab).classList.remove("hidden");
+          });
+        });
+        document.querySelectorAll(".desk-tab").forEach((button) => {
+          button.addEventListener("click", () => {
+            document.querySelectorAll(".desk-tab").forEach((tab) => tab.classList.remove("active"));
+            document.querySelectorAll(".desk-panel").forEach((panel) => panel.classList.add("hidden"));
+            button.classList.add("active");
+            document.getElementById(`${button.dataset.deskTab}Panel`).classList.remove("hidden");
+            if (button.dataset.deskTab === "arb" && arbChart) arbChart.resize();
+          });
+        });
+      }
+
+      function bindInputs() {
+        document.querySelectorAll(".currency-input").forEach((input) => {
+          input.addEventListener("input", () => {
+            syncCurrencyPair(input.id);
+            updateTradingSignals();
+          });
+          input.addEventListener("change", () => {
+            syncCurrencyPair(input.id);
+            updateTradingSignals();
+          });
+        });
+        document.querySelectorAll(".fx-input").forEach((input) => {
+          input.addEventListener("input", () => {
+            syncFxInputs(input.id);
+            updateTradingSignals();
+          });
+          input.addEventListener("change", () => {
+            syncFxInputs(input.id);
+            updateTradingSignals();
+          });
+        });
+        document.querySelectorAll(".converter-input").forEach((input) => {
+          input.addEventListener("input", () => syncCurrencyPair(input.id));
+          input.addEventListener("change", () => syncCurrencyPair(input.id));
+        });
+        document.querySelectorAll(".rkef-input:not(.currency-input), .hpal-input:not(.currency-input), .arb-input:not(.currency-input):not(.fx-input)").forEach((input) => {
+          input.addEventListener("input", updateTradingSignals);
+          input.addEventListener("change", updateTradingSignals);
+        });
+        document.querySelectorAll("[data-reset]").forEach((button) => {
+          button.addEventListener("click", () => resetModule(button.dataset.reset));
+        });
+        document.getElementById("instructionBtn").addEventListener("click", generateDeskInstruction);
+        document.getElementById("copyDeskSummaryBtn").addEventListener("click", copyDeskSummary);
+      }
+
+      function init() {
+        document.getElementById("sessionTime").textContent = new Date().toLocaleString();
+        bindNavigation();
+        bindInputs();
+        syncAllCurrencyPairsFromUsd();
+        updateTradingSignals();
+      }
+
+      init();
+    </script>
   </body>
 </html>
