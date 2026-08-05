@@ -372,66 +372,158 @@
               </div>
             </section>
 
-            <section id="arbPanel" class="desk-panel hidden">
-              <div class="grid gap-4 xl:grid-cols-[430px_1fr]">
-                <article class="desk-card p-4">
-                  <div class="mb-3 flex items-center justify-between">
-                    <h3 class="font-black">ShFE-LME Import Arbitrage & Vessel Diversion Planner</h3>
-                    <button class="rounded-md border border-slate-600 px-2 py-1 text-xs font-bold text-slate-300 hover:border-teal-400" data-reset="arb">Reset Assumptions</button>
-                  </div>
-                  <div class="grid gap-3 md:grid-cols-2 xl:grid-cols-1">
-                    <label><span class="field-label">LME Cash Nickel Price <em>USD/t</em></span><input class="compact-input arb-input currency-input" id="arbLme" data-pair="arbLmeRmb" data-currency="usd" type="number" value="15000" /></label>
-                    <label><span class="field-label">LME Cash Nickel Price <em>RMB/t</em></span><input class="compact-input arb-input currency-input" id="arbLmeRmb" data-pair="arbLme" data-currency="rmb" type="number" value="108750" /></label>
-                    <label><span class="field-label">ShFE Active Contract Price <em>RMB/t</em></span><input class="compact-input arb-input currency-input" id="arbShfe" data-pair="arbShfeUsd" data-currency="rmb" type="number" value="125000" /></label>
-                    <label><span class="field-label">ShFE Active Contract Price <em>USD/t</em></span><input class="compact-input arb-input currency-input" id="arbShfeUsd" data-pair="arbShfe" data-currency="usd" type="number" value="17241" /></label>
-                    <label><span class="field-label">USD/CNY Exchange Rate <em>rate</em></span><input class="compact-input arb-input fx-input" id="arbFx" type="number" step="0.01" value="7.25" /></label>
-                    <label><span class="field-label">Import Duty <em>%</em></span><input class="compact-input arb-input" id="arbDuty" type="number" step="0.1" value="1" /></label>
-                    <label><span class="field-label">VAT <em>%</em></span><input class="compact-input arb-input" id="arbVat" type="number" step="0.1" value="13" /></label>
-                    <label><span class="field-label">Port and Inland Logistics Cost <em>RMB/t</em></span><input class="compact-input arb-input" id="arbLogistics" type="number" value="800" /></label>
-                    <label><span class="field-label">Financing Cost <em>RMB/t</em></span><input class="compact-input arb-input" id="arbFinance" type="number" value="500" /></label>
-                    <label><span class="field-label">Ocean Freight Differential <em>USD/t</em></span><input class="compact-input arb-input" id="arbFreight" type="number" value="80" /></label>
-                    <label><span class="field-label">Western Physical Premium <em>USD/t</em></span><input class="compact-input arb-input" id="arbWestPremium" type="number" value="150" /></label>
-                    <label><span class="field-label">China Physical Premium <em>RMB/t</em></span><input class="compact-input arb-input" id="arbChinaPremium" type="number" value="1000" /></label>
-                  </div>
-                  <div class="mt-4 grid gap-2 text-sm text-slate-300">
-                    <label class="flex items-center justify-between gap-3 rounded-md border border-slate-700 bg-slate-950/40 px-3 py-2">Include VAT <input id="arbIncludeVat" class="toggle arb-input" type="checkbox" checked /></label>
-                    <label class="flex items-center justify-between gap-3 rounded-md border border-slate-700 bg-slate-950/40 px-3 py-2">Include China Physical Premium <input id="arbIncludeChinaPremium" class="toggle arb-input" type="checkbox" checked /></label>
-                    <label class="flex items-center justify-between gap-3 rounded-md border border-slate-700 bg-slate-950/40 px-3 py-2">Include Western Physical Premium <input id="arbIncludeWestPremium" class="toggle arb-input" type="checkbox" checked /></label>
-                  </div>
-                </article>
+            <section id="arbPanel" class="desk-panel hidden space-y-4">
+              <div class="rounded-md border border-amber-500/30 bg-amber-500/10 p-3 text-xs leading-5 text-amber-100">
+                This prototype separates physical-flow economics from paper spread positioning. Historical values and assumptions may be entered manually. Outputs are indicative and must be verified against executable market prices, tax treatment, product specifications, freight, financing, physical premiums, and warehouse eligibility.
+              </div>
 
-                <article class="space-y-4">
-                  <div id="arbSignal" class="rounded-md border px-4 py-3 text-sm font-bold">--</div>
-                  <div class="grid gap-3 md:grid-cols-2 xl:grid-cols-5">
-                    <div class="metric-box"><div class="metric-label">LME landed cost</div><div id="arbLanded" class="metric-value">--</div></div>
-                    <div class="metric-box"><div class="metric-label">Effective China revenue</div><div id="arbRevenue" class="metric-value">--</div></div>
-                    <div class="metric-box"><div class="metric-label">Import arb RMB/t</div><div id="arbRmb" class="metric-value">--</div></div>
-                    <div class="metric-box"><div class="metric-label">Import arb USD/t</div><div id="arbUsd" class="metric-value">--</div></div>
-                    <div class="metric-box"><div class="metric-label">Vessel diversion value</div><div id="arbDiversion" class="metric-value">--</div></div>
+              <div class="sticky top-2 z-20 grid gap-2 rounded-md border border-slate-600 bg-[#071421]/95 p-3 shadow-2xl backdrop-blur md:grid-cols-4 xl:grid-cols-7">
+                <div class="metric-box"><div class="metric-label">Current arbitrage</div><div id="arbTopCurrent" class="metric-value">--</div></div>
+                <div class="metric-box"><div class="metric-label">Absolute status</div><div id="arbTopStatus" class="mt-1 text-sm font-black">--</div></div>
+                <div class="metric-box"><div class="metric-label">Weekly change</div><div id="arbTopWeek" class="metric-value">--</div></div>
+                <div class="metric-box"><div class="metric-label">Monthly change</div><div id="arbTopMonth" class="metric-value">--</div></div>
+                <div class="metric-box"><div class="metric-label">Market regime</div><div id="arbTopRegime" class="mt-1 text-sm font-black">--</div></div>
+                <div class="metric-box"><div class="metric-label">Positioning score</div><div id="arbTopScore" class="metric-value">--</div></div>
+                <div class="metric-box"><div class="metric-label">Preferred destination</div><div id="arbTopDestination" class="mt-1 text-sm font-black">--</div></div>
+              </div>
+
+              <article class="desk-card p-4">
+                <div class="mb-3 flex flex-col gap-2 lg:flex-row lg:items-center lg:justify-between">
+                  <div>
+                    <p class="text-xs font-bold uppercase tracking-[0.14em] text-sky-300">1. Current Arbitrage Calculator</p>
+                    <h3 class="mt-1 text-lg font-black">ShFE-LME Historical Import Arbitrage, Positioning Signal & Vessel Diversion Planner</h3>
                   </div>
-                  <div class="desk-card p-3">
-                    <div class="mb-2 flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
-                      <h4 class="text-sm font-black">Recommended Logistics Action</h4>
-                      <button id="instructionBtn" class="rounded-md border border-teal-500/60 px-3 py-1 text-xs font-bold text-teal-100 hover:bg-teal-500/10">
-                        Generate Desk Instruction
-                      </button>
-                    </div>
-                    <p id="arbAction" class="text-sm leading-6 text-slate-300">--</p>
-                    <p id="deskInstruction" class="mt-2 hidden rounded-md border border-slate-700 bg-slate-950/50 p-3 text-sm leading-6 text-slate-200"></p>
+                  <div class="flex flex-wrap gap-2">
+                    <button id="copyArbSummaryBtn" class="rounded-md border border-sky-500/60 px-3 py-2 text-xs font-bold text-sky-100 hover:bg-sky-500/10">Copy Arbitrage Desk Summary</button>
+                    <button id="resetArbBtn" class="rounded-md border border-slate-600 px-3 py-2 text-xs font-bold text-slate-200 hover:border-teal-400">Reset Assumptions</button>
                   </div>
-                  <div class="desk-card p-3">
-                    <h4 class="mb-2 text-sm font-black">Landed Cost vs Revenue vs Arb</h4>
-                    <canvas id="arbChart" height="120"></canvas>
+                </div>
+                <div id="currentArbStatus" class="mb-3 rounded-md border px-4 py-3 text-sm font-bold">--</div>
+                <div class="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
+                  <div class="metric-box"><div class="metric-label">Adjusted LME acquisition</div><div id="currentAdjustedLme" class="metric-value">--</div></div>
+                  <div class="metric-box"><div class="metric-label">Landed before VAT</div><div id="currentBeforeVat" class="metric-value">--</div></div>
+                  <div class="metric-box"><div class="metric-label">Landed after VAT</div><div id="currentAfterVat" class="metric-value">--</div></div>
+                  <div class="metric-box"><div class="metric-label">China revenue</div><div id="currentRevenue" class="metric-value">--</div></div>
+                  <div class="metric-box"><div class="metric-label">Model arb RMB/t</div><div id="currentModelRmb" class="metric-value">--</div></div>
+                  <div class="metric-box"><div class="metric-label">Model arb USD/t</div><div id="currentModelUsd" class="metric-value">--</div></div>
+                  <div class="metric-box"><div class="metric-label">Effective arb used</div><div id="currentEffectiveUsd" class="metric-value">--</div></div>
+                  <div class="metric-box"><div class="metric-label">Date / source / mode</div><div id="currentMetadata" class="mt-1 text-sm font-bold text-slate-200">--</div></div>
+                </div>
+                <details class="mt-3 rounded-md border border-slate-700 bg-slate-950/40 p-3 text-sm text-slate-400">
+                  <summary class="font-bold text-slate-200">Intermediate calculation methodology</summary>
+                  <div id="currentMethodology" class="mt-3 grid gap-2 md:grid-cols-2 xl:grid-cols-4"></div>
+                  <p class="mt-3 text-xs leading-5">Adjusted LME = LME cash + freight + enabled Western premium. Landed before VAT = adjusted LME x FX x (1 + duty) + logistics + financing. Effective China revenue = ShFE + enabled China premium. Arbitrage = China revenue - landed cost.</p>
+                </details>
+              </article>
+
+              <article class="desk-card p-4">
+                <div class="mb-3 flex flex-col gap-2 md:flex-row md:items-end md:justify-between">
+                  <div>
+                    <p class="text-xs font-bold uppercase tracking-[0.14em] text-sky-300">2. Historical Arbitrage Input Table</p>
+                    <h3 class="mt-1 font-black">Editable Observations</h3>
+                    <p class="mt-1 text-xs text-amber-200">Editable demo assumptions — not live market data</p>
                   </div>
-                  <details class="desk-card p-3 text-sm text-slate-400">
-                    <summary class="font-bold text-slate-200">Formula notes</summary>
-                    <p class="mt-2">
-                      Landed cost before VAT = (LME + freight + optional western premium) x USD/CNY x (1 + duty) + logistics + financing.
-                      Effective revenue = ShFE + optional China premium. Import arb = effective revenue - landed cost.
-                    </p>
-                  </details>
+                  <button id="addObservationBtn" class="rounded-md border border-teal-500/60 px-3 py-2 text-xs font-bold text-teal-100 hover:bg-teal-500/10">Add Historical Observation</button>
+                </div>
+                <div class="overflow-x-auto rounded-md border border-slate-700">
+                  <table class="w-full min-w-[2700px] border-collapse text-xs">
+                    <thead class="bg-slate-950/80 text-slate-400">
+                      <tr>
+                        <th class="matrix-cell text-left">Period</th><th class="matrix-cell text-left">Date</th><th class="matrix-cell">LME USD/t</th><th class="matrix-cell">ShFE RMB/t</th><th class="matrix-cell">USD/CNY</th><th class="matrix-cell">Duty %</th><th class="matrix-cell">VAT %</th><th class="matrix-cell">Logistics RMB/t</th><th class="matrix-cell">Finance RMB/t</th><th class="matrix-cell">Freight USD/t</th><th class="matrix-cell">West premium USD/t</th><th class="matrix-cell">China premium RMB/t</th><th class="matrix-cell">VAT on</th><th class="matrix-cell">West prem on</th><th class="matrix-cell">China prem on</th><th class="matrix-cell">Model RMB/t</th><th class="matrix-cell">Model USD/t</th><th class="matrix-cell">Manual USD/t</th><th class="matrix-cell">Use manual</th><th class="matrix-cell">Status</th><th class="matrix-cell">Action</th>
+                      </tr>
+                    </thead>
+                    <tbody id="historicalRows"></tbody>
+                  </table>
+                </div>
+              </article>
+
+              <article class="desk-card p-4">
+                <p class="text-xs font-bold uppercase tracking-[0.14em] text-sky-300">3. Historical Comparison Dashboard</p>
+                <div id="comparisonDashboard" class="mt-3 grid gap-3 md:grid-cols-2 xl:grid-cols-4"></div>
+              </article>
+
+              <div class="grid gap-4 xl:grid-cols-[1.35fr_0.65fr]">
+                <article class="desk-card p-4">
+                  <p class="text-xs font-bold uppercase tracking-[0.14em] text-sky-300">4. Historical Chart and Statistics</p>
+                  <h3 class="mt-1 font-black">ShFE-LME Import Arbitrage History</h3>
+                  <div class="mt-3 h-[330px]"><canvas id="historicalArbChart"></canvas></div>
+                </article>
+                <article class="desk-card p-4">
+                  <h3 class="font-black">Historical Statistics</h3>
+                  <div id="statisticsGrid" class="mt-3 grid grid-cols-2 gap-2"></div>
+                  <div class="mt-3">
+                    <div class="flex justify-between text-xs text-slate-400"><span>Current percentile</span><span id="percentileLabel">N/A</span></div>
+                    <div class="mt-1 h-2 overflow-hidden rounded-full bg-slate-800"><div id="percentileBar" class="h-full w-0 bg-teal-400"></div></div>
+                  </div>
+                  <div class="mt-3 flex flex-wrap gap-2">
+                    <span id="zScoreBadge" class="rounded-full border border-slate-600 px-3 py-1 text-xs font-bold">Z-score: N/A</span>
+                    <span id="rangePositionBadge" class="rounded-full border border-slate-600 px-3 py-1 text-xs font-bold">Range: N/A</span>
+                  </div>
+                  <p class="mt-3 text-xs leading-5 text-slate-500">Statistics based on a limited number of manually entered observations may not represent the full historical distribution.</p>
                 </article>
               </div>
+
+              <article class="desk-card p-4">
+                <p class="text-xs font-bold uppercase tracking-[0.14em] text-sky-300">5. Relative-Value Positioning Signal</p>
+                <div class="mt-3 grid gap-3 md:grid-cols-3">
+                  <div class="metric-box"><div class="metric-label">Absolute regime</div><div id="absoluteRegime" class="mt-2 font-black">--</div></div>
+                  <div class="metric-box"><div class="metric-label">Trend regime</div><div id="trendRegime" class="mt-2 font-black">--</div></div>
+                  <div class="metric-box"><div class="metric-label">Historical regime</div><div id="historicalRegime" class="mt-2 font-black">--</div></div>
+                </div>
+                <div class="mt-3 grid gap-3 lg:grid-cols-3">
+                  <div id="physicalSignal" class="rounded-md border p-3"></div>
+                  <div id="momentumSignal" class="rounded-md border p-3"></div>
+                  <div id="meanReversionSignal" class="rounded-md border p-3"></div>
+                </div>
+                <div class="mt-3 grid gap-3 lg:grid-cols-[1fr_340px]">
+                  <div id="signalConflict" class="rounded-md border p-3 text-sm font-bold">--</div>
+                  <div class="metric-box">
+                    <div class="flex items-center justify-between"><div class="metric-label">Positioning score</div><div id="positioningScore" class="text-xl font-black">--</div></div>
+                    <div class="mt-2 h-3 overflow-hidden rounded-full bg-slate-800"><div id="positioningGauge" class="h-full w-1/2 bg-slate-500 transition-all"></div></div>
+                    <div id="positioningLabel" class="mt-2 text-xs font-bold text-slate-300">--</div>
+                  </div>
+                </div>
+                <details class="mt-3 rounded-md border border-slate-700 bg-slate-950/40 p-3 text-sm text-slate-400">
+                  <summary class="font-bold text-slate-200">Positioning score components and methodology</summary>
+                  <div id="scoreMethodology" class="mt-3 grid gap-2 md:grid-cols-5"></div>
+                  <p class="mt-3 text-xs">Positive scores bias toward a wider calculated ShFE-LME arbitrage spread; negative scores bias toward a narrower spread. Paper-spread positioning is distinct from physical import execution.</p>
+                </details>
+                <div class="mt-3 rounded-md border border-sky-500/25 bg-sky-500/10 p-4">
+                  <h4 class="font-black text-sky-100">Desk Interpretation</h4>
+                  <p id="deskInterpretation" class="mt-2 text-sm leading-6 text-slate-300">--</p>
+                </div>
+              </article>
+
+              <article class="desk-card p-4">
+                <p class="text-xs font-bold uppercase tracking-[0.14em] text-sky-300">6. Vessel Diversion Planner</p>
+                <div class="mt-3 grid gap-4 xl:grid-cols-[420px_1fr]">
+                  <div class="grid gap-3 md:grid-cols-2 xl:grid-cols-1">
+                    <label><span class="field-label">Shanghai / Ningbo delivery premium <em>USD/t eq.</em></span><input id="divChinaPremium" class="compact-input diversion-input" type="number" value="120" /></label>
+                    <label><span class="field-label">Busan warehouse premium <em>USD/t</em></span><input id="divBusanPremium" class="compact-input diversion-input" type="number" value="260" /></label>
+                    <label><span class="field-label">Kaohsiung warehouse premium <em>USD/t</em></span><input id="divKaohsiungPremium" class="compact-input diversion-input" type="number" value="230" /></label>
+                    <label><span class="field-label">Additional Busan freight <em>USD/t</em></span><input id="divBusanFreight" class="compact-input diversion-input" type="number" value="65" /></label>
+                    <label><span class="field-label">Additional Kaohsiung freight <em>USD/t</em></span><input id="divKaohsiungFreight" class="compact-input diversion-input" type="number" value="55" /></label>
+                    <label><span class="field-label">Warranting and handling <em>USD/t</em></span><input id="divWarranting" class="compact-input diversion-input" type="number" value="45" /></label>
+                    <label><span class="field-label">Estimated delay cost <em>USD/t</em></span><input id="divDelay" class="compact-input diversion-input" type="number" value="35" /></label>
+                    <label><span class="field-label">Additional financing <em>USD/t</em></span><input id="divFinance" class="compact-input diversion-input" type="number" value="25" /></label>
+                    <label><span class="field-label">Cargo volume <em>tonnes</em></span><input id="divVolume" class="compact-input diversion-input" type="number" value="3000" /></label>
+                    <label class="flex items-center justify-between rounded-md border border-slate-700 bg-slate-950/40 px-3 py-2 text-sm">Product brand eligible <input id="divBrandEligible" class="toggle diversion-input" type="checkbox" checked /></label>
+                    <label class="flex items-center justify-between rounded-md border border-slate-700 bg-slate-950/40 px-3 py-2 text-sm">Busan acceptance <input id="divBusanAccepted" class="toggle diversion-input" type="checkbox" checked /></label>
+                    <label class="flex items-center justify-between rounded-md border border-slate-700 bg-slate-950/40 px-3 py-2 text-sm">Kaohsiung acceptance <input id="divKaohsiungAccepted" class="toggle diversion-input" type="checkbox" checked /></label>
+                  </div>
+                  <div class="space-y-3">
+                    <div id="destinationRecommendation" class="rounded-md border px-4 py-3 text-sm font-bold">--</div>
+                    <div class="overflow-x-auto rounded-md border border-slate-700">
+                      <table class="w-full min-w-[760px] border-collapse text-xs">
+                        <thead class="bg-slate-950/70 text-slate-400"><tr><th class="matrix-cell text-left">Destination</th><th class="matrix-cell">Net USD/t</th><th class="matrix-cell">Total cargo value</th><th class="matrix-cell">Vs China</th><th class="matrix-cell">Eligibility</th><th class="matrix-cell">Rank</th></tr></thead>
+                        <tbody id="destinationTable"></tbody>
+                      </table>
+                    </div>
+                    <button id="generateArbInstructionBtn" class="rounded-md border border-teal-500/60 px-3 py-2 text-xs font-bold text-teal-100 hover:bg-teal-500/10">Generate Desk Instruction</button>
+                    <p id="arbDeskInstruction" class="hidden rounded-md border border-slate-700 bg-slate-950/50 p-3 text-sm leading-6 text-slate-200"></p>
+                  </div>
+                </div>
+              </article>
             </section>
           </section>
         </section>
@@ -496,28 +588,45 @@
           hpalProcessing: 5500,
           hpalRegPremium: 3
         },
-        arb: {
-          arbLme: 15000,
-          arbLmeRmb: 108750,
-          arbShfe: 125000,
-          arbShfeUsd: 17241,
-          arbFx: 7.25,
-          arbDuty: 1,
-          arbVat: 13,
-          arbLogistics: 800,
-          arbFinance: 500,
-          arbFreight: 80,
-          arbWestPremium: 150,
-          arbChinaPremium: 1000,
-          arbIncludeVat: true,
-          arbIncludeChinaPremium: true,
-          arbIncludeWestPremium: true
-        }
+        arb: {}
       };
 
       let latestResults = {};
-      let arbChart;
+      let historicalArbChart;
       let syncingCurrency = false;
+      let observationCounter = 0;
+      let observations = [];
+
+      const permanentPeriods = [
+        { key: "current", label: "Current", daysAgo: 0 },
+        { key: "week", label: "1 Week Ago", daysAgo: 7 },
+        { key: "month", label: "1 Month Ago", daysAgo: 30 },
+        { key: "quarter", label: "1 Quarter Ago", daysAgo: 90 },
+        { key: "sixMonth", label: "6 Months Ago", daysAgo: 180 }
+      ];
+
+      const demoObservationInputs = [
+        { lme: 15000, shfe: 125000, fx: 7.25, manualArb: -205, useManual: false },
+        { lme: 15180, shfe: 124600, fx: 7.24, manualArb: -320, useManual: true },
+        { lme: 15400, shfe: 124900, fx: 7.22, manualArb: -445, useManual: true },
+        { lme: 16050, shfe: 128800, fx: 7.18, manualArb: -310, useManual: true },
+        { lme: 15800, shfe: 126500, fx: 7.12, manualArb: -575, useManual: true }
+      ];
+
+      const diversionDefaults = {
+        divChinaPremium: 120,
+        divBusanPremium: 260,
+        divKaohsiungPremium: 230,
+        divBusanFreight: 65,
+        divKaohsiungFreight: 55,
+        divWarranting: 45,
+        divDelay: 35,
+        divFinance: 25,
+        divVolume: 3000,
+        divBrandEligible: true,
+        divBusanAccepted: true,
+        divKaohsiungAccepted: true
+      };
 
       const currencyPairs = [
         { usd: "rkefLme", rmb: "rkefLmeRmb" },
@@ -525,8 +634,6 @@
         { usd: "hpalLme", rmb: "hpalLmeRmb" },
         { usd: "hpalCobalt", rmb: "hpalCobaltRmb" },
         { usd: "hpalIron", rmb: "hpalIronRmb" },
-        { usd: "arbLme", rmb: "arbLmeRmb" },
-        { usd: "arbShfeUsd", rmb: "arbShfe" },
         { usd: "converterUsd", rmb: "converterRmb" }
       ];
 
@@ -535,7 +642,7 @@
       }
 
       function fxRate() {
-        return number("deskFx") || number("arbFx") || 7.25;
+        return number("deskFx") || 7.25;
       }
 
       function formatConvertedValue(value, currency) {
@@ -572,17 +679,8 @@
 
       function syncFxInputs(changedId) {
         const deskFx = document.getElementById("deskFx");
-        const arbFx = document.getElementById("arbFx");
         const source = document.getElementById(changedId);
-        if (!deskFx || !arbFx || !source) return;
-
-        syncingCurrency = true;
-        if (changedId === "deskFx") {
-          arbFx.value = source.value;
-        } else {
-          deskFx.value = source.value;
-        }
-        syncingCurrency = false;
+        if (!deskFx || !source) return;
         syncAllCurrencyPairsFromUsd();
       }
 
@@ -789,127 +887,558 @@
           `MHP implied revenue is ${money(r.mhpRevenue)} per tonne Ni equivalent.`;
       }
 
-      function calculateImportArb() {
-        const lme = number("arbLme");
-        const shfe = number("arbShfe");
-        const fx = number("arbFx");
-        const duty = number("arbDuty") / 100;
-        const vat = number("arbVat") / 100;
-        const logistics = number("arbLogistics");
-        const finance = number("arbFinance");
-        const freight = number("arbFreight");
-        const westPremium = number("arbWestPremium");
-        const chinaPremium = number("arbChinaPremium");
-        const includeVat = checked("arbIncludeVat");
-        const includeChinaPremium = checked("arbIncludeChinaPremium");
-        const includeWestPremium = checked("arbIncludeWestPremium");
-        const westernPremiumUsed = includeWestPremium ? westPremium : 0;
-        const chinaPremiumUsed = includeChinaPremium ? chinaPremium : 0;
-        const beforeVat = (lme + freight + westernPremiumUsed) * fx * (1 + duty) + logistics + finance;
-        const landed = includeVat ? beforeVat * (1 + vat) : beforeVat;
-        const revenue = shfe + chinaPremiumUsed;
-        const arbRmb = revenue - landed;
-        const arbUsd = arbRmb / Math.max(fx, 0.0001);
-        const diversionValue = westPremium - arbUsd;
-        return { lme, shfe, fx, duty, vat, logistics, finance, freight, westPremium, chinaPremium, includeVat, includeChinaPremium, includeWestPremium, landed, revenue, arbRmb, arbUsd, diversionValue };
+      function dateDaysAgo(days) {
+        const date = new Date();
+        date.setDate(date.getDate() - days);
+        return date.toISOString().slice(0, 10);
       }
 
-      function updateArbChart(r) {
-        const ctx = document.getElementById("arbChart");
-        const data = [r.landed, r.revenue, r.arbRmb];
-        if (!arbChart) {
-          arbChart = new Chart(ctx, {
-            type: "bar",
-            data: {
-              labels: ["LME landed cost", "China revenue", "Import arb"],
-              datasets: [{ data, backgroundColor: ["#38bdf8", "#14b8a6", r.arbRmb >= 0 ? "#10b981" : "#ef4444"] }]
-            },
+      function finiteNumber(value) {
+        if (value === "" || value === null || value === undefined) return null;
+        const parsed = Number(value);
+        return Number.isFinite(parsed) ? parsed : null;
+      }
+
+      function formatValue(value, digits = 0) {
+        if (!Number.isFinite(value)) return "N/A";
+        return value.toLocaleString("en-US", { minimumFractionDigits: digits, maximumFractionDigits: digits });
+      }
+
+      function formatSigned(value, unit = "") {
+        if (!Number.isFinite(value)) return "N/A";
+        return `${value > 0 ? "+" : ""}${formatValue(value)}${unit ? ` ${unit}` : ""}`;
+      }
+
+      function createObservation(period, demo, permanent = true) {
+        observationCounter += 1;
+        return {
+          id: `obs-${observationCounter}`,
+          key: period.key,
+          label: period.label,
+          permanent,
+          date: dateDaysAgo(period.daysAgo),
+          lme: demo.lme,
+          shfe: demo.shfe,
+          fx: demo.fx,
+          duty: 1,
+          vat: 13,
+          logistics: 800,
+          financing: 500,
+          freight: 80,
+          westernPremium: 150,
+          chinaPremium: 1000,
+          includeVat: true,
+          includeWestern: true,
+          includeChina: true,
+          manualArb: demo.manualArb,
+          useManual: demo.useManual,
+          status: demo.useManual ? "Manual" : "Modelled"
+        };
+      }
+
+      function initializeObservations() {
+        observationCounter = 0;
+        observations = permanentPeriods.map((period, index) => createObservation(period, demoObservationInputs[index], true));
+      }
+
+      // Full-market calculation is applied identically to every dated observation.
+      function calculateArbitrageForObservation(observation) {
+        const required = ["lme", "shfe", "fx", "duty", "vat", "logistics", "financing", "freight", "westernPremium", "chinaPremium"];
+        const values = Object.fromEntries(required.map((field) => [field, finiteNumber(observation[field])]));
+        if (required.some((field) => values[field] === null) || values.fx <= 0) {
+          return { valid: false, adjustedLme: null, lmeRmb: null, dutyAdjusted: null, beforeVat: null, afterVat: null, revenue: null, arbRmb: null, arbUsd: null };
+        }
+        const adjustedLme = values.lme + values.freight + (observation.includeWestern ? values.westernPremium : 0);
+        const lmeRmb = adjustedLme * values.fx;
+        const dutyAdjusted = lmeRmb * (1 + values.duty / 100);
+        const beforeVat = dutyAdjusted + values.logistics + values.financing;
+        const afterVat = observation.includeVat ? beforeVat * (1 + values.vat / 100) : beforeVat;
+        const revenue = values.shfe + (observation.includeChina ? values.chinaPremium : 0);
+        const arbRmb = revenue - afterVat;
+        const arbUsd = arbRmb / values.fx;
+        return { valid: true, adjustedLme, lmeRmb, dutyAdjusted, beforeVat, afterVat, revenue, arbRmb, arbUsd };
+      }
+
+      function getEffectiveArbitrageValue(observation, calculation = calculateArbitrageForObservation(observation)) {
+        const manual = finiteNumber(observation.manualArb);
+        if (observation.useManual && manual !== null) return manual;
+        return calculation.valid ? calculation.arbUsd : null;
+      }
+
+      function calculateAllHistoricalArbitrages() {
+        return observations.map((observation) => {
+          const calculation = calculateArbitrageForObservation(observation);
+          const effectiveUsd = getEffectiveArbitrageValue(observation, calculation);
+          return {
+            observation,
+            calculation,
+            effectiveUsd,
+            effectiveRmb: Number.isFinite(effectiveUsd) && finiteNumber(observation.fx) > 0 ? effectiveUsd * Number(observation.fx) : null,
+            mode: observation.useManual && finiteNumber(observation.manualArb) !== null ? "Direct Arbitrage Input" : "Full Market Input"
+          };
+        });
+      }
+
+      function renderHistoricalRows() {
+        document.getElementById("historicalRows").innerHTML = observations.map((observation) => {
+          const result = calculateArbitrageForObservation(observation);
+          const input = (field, type = "number", step = "any", width = "w-28") => `<input class="compact-input history-input ${width}" data-observation-id="${observation.id}" data-field="${field}" type="${type}" step="${step}" value="${observation[field] ?? ""}" />`;
+          const toggle = (field) => `<input class="toggle history-input" data-observation-id="${observation.id}" data-field="${field}" type="checkbox" ${observation[field] ? "checked" : ""} />`;
+          return `<tr class="border-t border-slate-700/70">
+            <td class="matrix-cell text-left"><div class="font-black text-slate-100">${observation.label}</div><div id="mode-${observation.id}" class="mt-1 text-[10px] text-slate-500">${observation.useManual ? "Direct input" : "Full market"}</div></td>
+            <td class="matrix-cell text-left">${input("date", "date", "any", "w-36")}</td>
+            <td class="matrix-cell">${input("lme")}</td><td class="matrix-cell">${input("shfe")}</td><td class="matrix-cell">${input("fx", "number", "0.01", "w-20")}</td>
+            <td class="matrix-cell">${input("duty", "number", "0.1", "w-20")}</td><td class="matrix-cell">${input("vat", "number", "0.1", "w-20")}</td>
+            <td class="matrix-cell">${input("logistics")}</td><td class="matrix-cell">${input("financing")}</td><td class="matrix-cell">${input("freight")}</td>
+            <td class="matrix-cell">${input("westernPremium")}</td><td class="matrix-cell">${input("chinaPremium")}</td>
+            <td class="matrix-cell text-center">${toggle("includeVat")}</td><td class="matrix-cell text-center">${toggle("includeWestern")}</td><td class="matrix-cell text-center">${toggle("includeChina")}</td>
+            <td id="model-rmb-${observation.id}" class="matrix-cell">${formatValue(result.arbRmb)}</td><td id="model-usd-${observation.id}" class="matrix-cell">${formatValue(result.arbUsd)}</td>
+            <td class="matrix-cell">${input("manualArb")}</td><td class="matrix-cell text-center">${toggle("useManual")}</td>
+            <td class="matrix-cell"><select class="compact-input history-input w-28" data-observation-id="${observation.id}" data-field="status">${["Manual", "Modelled", "API", "Verified"].map((status) => `<option ${observation.status === status ? "selected" : ""}>${status}</option>`).join("")}</select></td>
+            <td class="matrix-cell">${observation.permanent ? '<span class="text-slate-600">Permanent</span>' : `<button class="delete-observation rounded border border-red-500/40 px-2 py-1 font-bold text-red-300" data-delete-id="${observation.id}">Delete</button>`}</td>
+          </tr>`;
+        }).join("");
+      }
+
+      function updateObservationModelCells(results) {
+        results.forEach((result) => {
+          const rmb = document.getElementById(`model-rmb-${result.observation.id}`);
+          const usd = document.getElementById(`model-usd-${result.observation.id}`);
+          const mode = document.getElementById(`mode-${result.observation.id}`);
+          if (rmb) rmb.textContent = formatValue(result.calculation.arbRmb);
+          if (usd) usd.textContent = formatValue(result.calculation.arbUsd);
+          if (mode) mode.textContent = result.mode;
+        });
+      }
+
+      function compareCurrentWithHistory(currentValue, historicalValue, label = "Historical") {
+        if (!Number.isFinite(currentValue) || !Number.isFinite(historicalValue)) return { label, valid: false, change: null, percent: null, direction: "N/A", openness: "N/A", interpretation: "Historical comparison unavailable." };
+        const change = currentValue - historicalValue;
+        const percent = Math.sign(currentValue) === Math.sign(historicalValue) && Math.abs(historicalValue) >= 50 ? (change / Math.abs(historicalValue)) * 100 : null;
+        const absolute = classifyAbsoluteRegime(currentValue);
+        const movement = change > 0 ? "improved" : change < 0 ? "deteriorated" : "is unchanged";
+        const direction = change > 0 ? "Widening / improving" : change < 0 ? "Narrowing / deteriorating" : "Unchanged";
+        const openness = change > 0 ? "More open" : change < 0 ? "More closed" : "Unchanged";
+        return {
+          label,
+          valid: true,
+          current: currentValue,
+          historical: historicalValue,
+          change,
+          percent,
+          direction,
+          openness,
+          arrow: change > 0 ? "↑" : change < 0 ? "↓" : "→",
+          interpretation: `The window is ${absolute.name.toLowerCase()}, but has ${movement} by ${formatSigned(change, "USD/t")} relative to ${label.toLowerCase()}.`
+        };
+      }
+
+      function calculatePercentileRank(values, currentValue) {
+        const valid = values.filter(Number.isFinite).sort((a, b) => a - b);
+        if (!valid.length || !Number.isFinite(currentValue)) return null;
+        return (valid.filter((value) => value <= currentValue).length / valid.length) * 100;
+      }
+
+      function calculateZScore(currentValue, average, standardDeviation, count) {
+        if (count < 4 || !Number.isFinite(currentValue) || !Number.isFinite(standardDeviation) || standardDeviation === 0) return null;
+        return (currentValue - average) / standardDeviation;
+      }
+
+      function calculateHistoricalStatistics(results, currentValue) {
+        const values = results.map((result) => result.effectiveUsd).filter(Number.isFinite);
+        if (!values.length) return { count: 0, average: null, median: null, max: null, min: null, range: null, standardDeviation: null, percentile: null, rangePosition: null, zScore: null };
+        const sorted = [...values].sort((a, b) => a - b);
+        const average = values.reduce((sum, value) => sum + value, 0) / values.length;
+        const middle = Math.floor(sorted.length / 2);
+        const median = sorted.length % 2 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2;
+        const min = sorted[0];
+        const max = sorted[sorted.length - 1];
+        const range = max - min;
+        const variance = values.reduce((sum, value) => sum + Math.pow(value - average, 2), 0) / values.length;
+        const standardDeviation = Math.sqrt(variance);
+        const percentile = calculatePercentileRank(values, currentValue);
+        const rangePosition = range > 0 && Number.isFinite(currentValue) ? ((currentValue - min) / range) * 100 : null;
+        const zScore = calculateZScore(currentValue, average, standardDeviation, values.length);
+        return { count: values.length, average, median, max, min, range, standardDeviation, percentile, rangePosition, zScore };
+      }
+
+      function classifyAbsoluteRegime(value) {
+        if (!Number.isFinite(value)) return { name: "N/A", explanation: "Current arbitrage unavailable.", level: "amber" };
+        if (value > 200) return { name: "Import Window Open", explanation: "China delivery appears economically attractive under the current assumptions.", level: "green" };
+        if (value >= -200) return { name: "Near Parity", explanation: "Execution depends on physical premiums, FX, financing, freight, timing, and product specifications.", level: "amber" };
+        if (value < -400) return { name: "Import Window Deeply Negative", explanation: "Alternative Western delivery or LME warehouse options may offer better economics.", level: "strongRed" };
+        return { name: "Import Window Closed", explanation: "Importing refined nickel into China is unattractive under the current assumptions.", level: "red" };
+      }
+
+      function classifyTrendRegime(current, week, month) {
+        if (![current, week, month].every(Number.isFinite)) return "Insufficient trend history";
+        if (current >= -200 && current <= 200) return "Near Parity";
+        const weeklyDirection = Math.sign(current - week);
+        const monthlyDirection = Math.sign(current - month);
+        if (weeklyDirection !== 0 && monthlyDirection !== 0 && weeklyDirection !== monthlyDirection) return "Mixed Trend";
+        if (current > 200 && weeklyDirection > 0 && monthlyDirection > 0) return "Open and Widening";
+        if (current > 200 && (weeklyDirection < 0 || monthlyDirection < 0)) return "Open but Narrowing";
+        if (current < -200 && weeklyDirection > 0 && monthlyDirection > 0) return "Closed but Improving";
+        if (current < -200 && weeklyDirection < 0 && monthlyDirection < 0) return "Closed and Deteriorating";
+        return "Mixed Trend";
+      }
+
+      function classifyHistoricalRegime(zScore) {
+        if (!Number.isFinite(zScore)) return "Insufficient history";
+        if (zScore > 1) return "Historically Stretched Positive";
+        if (zScore >= 0.5) return "Above Historical Average";
+        if (zScore >= -0.5) return "Near Historical Average";
+        if (zScore >= -1) return "Below Historical Average";
+        return "Historically Stretched Negative";
+      }
+
+      function generatePhysicalFlowSignal(currentValue) {
+        if (!Number.isFinite(currentValue)) return { title: "Physical Flow Signal Unavailable", explanation: "Enter a valid current arbitrage or complete the current market inputs.", direction: "neutral", level: "amber" };
+        if (currentValue > 200) return { title: "China Import Bias", explanation: "Current economics support delivering eligible refined nickel into China, subject to verified specification, premiums, financing, taxes, logistics, and hedge execution.", direction: "china", level: "green" };
+        if (currentValue >= -200) return { title: "Preserve Optionality", explanation: "The window is close to parity. Avoid committing cargo before confirming executable premiums, freight, financing, and hedge levels.", direction: "neutral", level: "amber" };
+        return { title: "Western Delivery Bias", explanation: "China import economics are unattractive. Consider retaining cargo in the Western market or assessing LME warehouse delivery.", direction: "west", level: "red" };
+      }
+
+      function generateMomentumSignal(current, week, month) {
+        if (![current, week, month].every(Number.isFinite)) return { title: "Momentum Signal Unclear", explanation: "Insufficient weekly or monthly history.", direction: "neutral", level: "amber" };
+        if (current - week >= 100 && current > month) return { title: "Momentum Bias: Long ShFE / Short LME", explanation: "The calculated arbitrage spread is widening.", direction: "wider", level: "green" };
+        if (current - week <= -100 && current < month) return { title: "Momentum Bias: Short ShFE / Long LME", explanation: "The calculated arbitrage spread is narrowing.", direction: "narrower", level: "red" };
+        return { title: "Momentum Signal Unclear", explanation: "Weekly and monthly signals are mixed or below the required threshold.", direction: "neutral", level: "amber" };
+      }
+
+      function generateMeanReversionSignal(zScore, historyCount) {
+        if (historyCount < 4 || !Number.isFinite(zScore)) return { title: "Insufficient History", explanation: "At least four valid observations are required for a mean-reversion signal.", direction: "neutral", level: "amber" };
+        if (zScore > 1) return { title: "Positive Spread Historically Stretched", bias: "Short ShFE / Long LME", explanation: "The current arbitrage is materially above its recent average. A normalization trade would benefit from the spread narrowing.", direction: "narrower", level: "red" };
+        if (zScore < -1) return { title: "Negative Spread Historically Stretched", bias: "Long ShFE / Short LME", explanation: "The current arbitrage is materially below its recent average. A normalization trade would benefit from the spread recovering.", direction: "wider", level: "green" };
+        return { title: "No Strong Mean-Reversion Signal", explanation: "The current value is within one standard deviation of the entered historical average.", direction: "neutral", level: "amber" };
+      }
+
+      function detectSignalConflict(momentum, meanReversion) {
+        if (momentum.direction === "neutral" || meanReversion.direction === "neutral") return { title: "No Confirmed Signal Alignment", explanation: "At least one positioning lens is neutral or lacks sufficient history.", level: "amber" };
+        if (momentum.direction !== meanReversion.direction) return { title: "Signal Conflict", explanation: "Near-term spread momentum and historical mean reversion point in opposite directions.", level: "amber" };
+        return { title: "Signal Alignment", explanation: "Momentum and mean-reversion lenses point in the same spread direction.", level: "green" };
+      }
+
+      function calculatePositioningScore(current, week, month, quarter, statistics) {
+        const component = (label, score, note) => ({ label, score, note });
+        if (!Number.isFinite(current)) {
+          return { score: null, label: "Insufficient Current Value", components: ["Weekly", "Monthly", "Quarterly", "Median", "Absolute"].map((label) => component(label, 0, "Current value unavailable")) };
+        }
+        const components = [];
+        components.push(component("Weekly", Number.isFinite(week) ? (current - week > 100 ? 1 : current - week < -100 ? -1 : 0) : 0, "±100 USD/t threshold"));
+        components.push(component("Monthly", Number.isFinite(month) ? (current - month > 150 ? 1 : current - month < -150 ? -1 : 0) : 0, "±150 USD/t threshold"));
+        components.push(component("Quarterly", Number.isFinite(quarter) ? (current - quarter > 200 ? 1 : current - quarter < -200 ? -1 : 0) : 0, "±200 USD/t threshold"));
+        components.push(component("Median", Number.isFinite(statistics.median) ? (current > statistics.median ? 1 : current < statistics.median ? -1 : 0) : 0, "Current vs entered median"));
+        components.push(component("Absolute", current > 200 ? 1 : current < -200 ? -1 : 0, "Open / closed window"));
+        const score = components.reduce((sum, item) => sum + item.score, 0);
+        const label = score >= 4 ? "Strong Widening Bias" : score >= 2 ? "Moderate Widening Bias" : score <= -4 ? "Strong Narrowing Bias" : score <= -2 ? "Moderate Narrowing Bias" : "Neutral / Mixed";
+        return { score, label, components };
+      }
+
+      const arbitrageZonePlugin = {
+        id: "arbitrageZones",
+        beforeDraw(chart) {
+          const { ctx, chartArea, scales } = chart;
+          if (!chartArea || !scales.y) return;
+          const y = scales.y;
+          const clamp = (pixel) => Math.max(chartArea.top, Math.min(chartArea.bottom, pixel));
+          const plus = clamp(y.getPixelForValue(200));
+          const minus = clamp(y.getPixelForValue(-200));
+          ctx.save();
+          ctx.fillStyle = "rgba(16,185,129,.08)";
+          ctx.fillRect(chartArea.left, chartArea.top, chartArea.width, Math.max(0, plus - chartArea.top));
+          ctx.fillStyle = "rgba(245,158,11,.08)";
+          ctx.fillRect(chartArea.left, plus, chartArea.width, Math.max(0, minus - plus));
+          ctx.fillStyle = "rgba(239,68,68,.08)";
+          ctx.fillRect(chartArea.left, minus, chartArea.width, Math.max(0, chartArea.bottom - minus));
+          const zero = clamp(y.getPixelForValue(0));
+          ctx.strokeStyle = "rgba(226,232,240,.7)";
+          ctx.setLineDash([5, 5]);
+          ctx.beginPath(); ctx.moveTo(chartArea.left, zero); ctx.lineTo(chartArea.right, zero); ctx.stroke();
+          ctx.restore();
+        }
+      };
+
+      function updateHistoricalChart(results) {
+        const canvas = document.getElementById("historicalArbChart");
+        if (!canvas || typeof Chart === "undefined") return;
+        const points = results.filter((result) => result.observation.date && Number.isFinite(result.effectiveUsd)).sort((a, b) => new Date(a.observation.date) - new Date(b.observation.date));
+        const labels = points.map((point) => point.observation.date);
+        const data = points.map((point) => point.effectiveUsd);
+        const colors = points.map((point) => point.observation.key === "current" ? "#f8fafc" : point.effectiveUsd > 200 ? "#10b981" : point.effectiveUsd < -200 ? "#ef4444" : "#f59e0b");
+        if (!historicalArbChart) {
+          historicalArbChart = new Chart(canvas, {
+            type: "line",
+            plugins: [arbitrageZonePlugin],
+            data: { labels, datasets: [{ label: "Arbitrage USD/t", data, borderColor: "#38bdf8", backgroundColor: colors, pointBackgroundColor: colors, pointBorderColor: colors, pointRadius: points.map((point) => point.observation.key === "current" ? 7 : 4), borderWidth: 2, tension: 0.22 }] },
             options: {
-              indexAxis: "y",
-              responsive: true,
-              plugins: { legend: { display: false } },
+              responsive: true, maintainAspectRatio: false,
+              interaction: { mode: "nearest", intersect: false },
+              plugins: {
+                legend: { labels: { color: "#cbd5e1" } },
+                tooltip: { callbacks: { afterBody(context) { const point = context[0].chart.$arbPoints[context[0].dataIndex]; const o = point.observation; return [`LME: ${formatValue(o.lme)} USD/t`, `ShFE: ${formatValue(o.shfe)} RMB/t`, `FX: ${formatValue(o.fx, 2)}`, `Mode: ${point.mode}`, `Status: ${o.status}`]; } } }
+              },
               scales: {
-                x: { ticks: { color: "#94a3b8" }, grid: { color: "rgba(148,163,184,.16)" } },
-                y: { ticks: { color: "#cbd5e1" }, grid: { display: false } }
+                x: { title: { display: true, text: "Observation date", color: "#94a3b8" }, ticks: { color: "#94a3b8" }, grid: { color: "rgba(148,163,184,.1)" } },
+                y: { title: { display: true, text: "Arbitrage, USD/t", color: "#94a3b8" }, ticks: { color: "#94a3b8" }, grid: { color: "rgba(148,163,184,.14)" } }
               }
             }
           });
         } else {
-          arbChart.data.datasets[0].data = data;
-          arbChart.data.datasets[0].backgroundColor = ["#38bdf8", "#14b8a6", r.arbRmb >= 0 ? "#10b981" : "#ef4444"];
-          arbChart.update();
+          historicalArbChart.data.labels = labels;
+          historicalArbChart.data.datasets[0].data = data;
+          historicalArbChart.data.datasets[0].pointBackgroundColor = colors;
+          historicalArbChart.data.datasets[0].pointBorderColor = colors;
+          historicalArbChart.data.datasets[0].pointRadius = points.map((point) => point.observation.key === "current" ? 7 : 4);
         }
+        historicalArbChart.$arbPoints = points;
+        historicalArbChart.update();
+      }
+
+      function calculateDiversionValues(currentArbitrage) {
+        if (!Number.isFinite(currentArbitrage)) {
+          return ["Shanghai / Ningbo", "Busan", "Kaohsiung"].map((name) => ({ name, net: null, total: null, differenceVsChina: null, volume: Math.max(number("divVolume"), 0), eligible: false, reason: "Current arbitrage unavailable" }));
+        }
+        const volume = Math.max(number("divVolume"), 0);
+        const brandEligible = checked("divBrandEligible");
+        const warranting = number("divWarranting");
+        const delay = number("divDelay");
+        const finance = number("divFinance");
+        const chinaNet = currentArbitrage + number("divChinaPremium");
+        const busanNet = number("divBusanPremium") - number("divBusanFreight") - warranting - delay - finance;
+        const kaohsiungNet = number("divKaohsiungPremium") - number("divKaohsiungFreight") - warranting - delay - finance;
+        return [
+          { name: "Shanghai / Ningbo", net: chinaNet, eligible: true, reason: "China route" },
+          { name: "Busan", net: busanNet, eligible: brandEligible && checked("divBusanAccepted"), reason: brandEligible ? "Warehouse acceptance" : "Brand ineligible" },
+          { name: "Kaohsiung", net: kaohsiungNet, eligible: brandEligible && checked("divKaohsiungAccepted"), reason: brandEligible ? "Warehouse acceptance" : "Brand ineligible" }
+        ].map((destination) => ({ ...destination, total: destination.net * volume, differenceVsChina: destination.net - chinaNet, volume }));
+      }
+
+      function rankEligibleDestinations(destinations) {
+        const eligible = destinations.filter((destination) => destination.eligible).sort((a, b) => b.net - a.net);
+        eligible.forEach((destination, index) => { destination.rank = index + 1; });
+        destinations.filter((destination) => !destination.eligible).forEach((destination) => { destination.rank = null; });
+        return { ranked: destinations, preferred: eligible[0] || null };
+      }
+
+      function generateDeskInterpretation(context) {
+        const { current, comparisons, statistics, absolute, physical, momentum, meanReversion, conflict } = context;
+        const comparisonText = ["week", "month", "quarter", "sixMonth"].map((key) => comparisons[key].valid ? `${comparisons[key].label.toLowerCase()}: ${formatSigned(comparisons[key].change, "USD/t")}` : `${key}: N/A`).join("; ");
+        const historicalPosition = Number.isFinite(statistics.percentile) ? `It sits at the ${formatValue(statistics.percentile)}th percentile of the entered observations` : "Its historical percentile is unavailable";
+        const zText = Number.isFinite(statistics.zScore) ? `with a z-score of ${formatValue(statistics.zScore, 2)}` : "with insufficient history for a z-score";
+        return `The current ShFE-LME import arbitrage is ${formatSigned(current.effectiveUsd, "USD/t")} and the absolute regime is ${absolute.name.toLowerCase()}. Historical changes are ${comparisonText}. ${historicalPosition}, ${zText}. Physical flow signal: ${physical.title}. Momentum signal: ${momentum.title}. Mean-reversion signal: ${meanReversion.title}${meanReversion.bias ? ` (${meanReversion.bias})` : ""}. ${conflict.title}: ${conflict.explanation} Main execution risks remain executable LME/ShFE prices, FX, tax treatment, financing, freight, physical premiums, product eligibility, warehouse acceptance, and timing.`;
       }
 
       function generateDeskInstruction() {
-        const r = latestResults.arb || calculateImportArb();
-        let text;
-        if (r.arbUsd > 200) {
-          text = `Import window is ${money(r.arbUsd)} USD/t. China delivery appears economically attractive under current assumptions. Prioritize East China delivery if timing, financing, and import documentation are executable.`;
-        } else if (r.arbUsd >= -200) {
-          text = `Import window is ${money(r.arbUsd)} USD/t. China delivery is near parity; execution depends on prompt timing, financing cost, and physical premium capture.`;
-        } else if (r.arbUsd < -400 && r.westPremium > 0) {
-          text = `Import window is ${money(r.arbUsd)} USD/t. China delivery is unattractive under current assumptions. Consider redirecting spot cargo originally bound for Shanghai/Ningbo to Busan or Kaohsiung LME-approved warehouses if Western premium and warrant economics remain supportive.`;
-        } else {
-          text = `Import window is ${money(r.arbUsd)} USD/t. China import economics are negative; review diversion, storage, and Western delivery alternatives before committing cargo to East China.`;
-        }
-        const el = document.getElementById("deskInstruction");
-        el.textContent = text;
-        el.classList.remove("hidden");
+        const context = latestResults.arb;
+        if (!context || !context.current || !Number.isFinite(context.current.effectiveUsd)) return "No valid current arbitrage is available.";
+        const preferred = context.destination.preferred;
+        const month = context.comparisons.month;
+        const advantage = preferred ? preferred.differenceVsChina : null;
+        const text = `Current China import arbitrage is ${formatSigned(context.current.effectiveUsd, "USD/t")}, ${month.valid ? `${formatSigned(month.change, "USD/t")} versus one month ago` : "with no valid monthly comparison"}, and the trend regime is ${context.trend.toLowerCase()}. ${preferred ? `${preferred.name} ranks first among eligible destinations with an estimated ${formatSigned(advantage, "USD/t")} value difference versus China for ${formatValue(preferred.volume)} tonnes.` : "No eligible delivery destination is available."} Consider this an indicative desk prompt only, subject to confirmed brand eligibility, warehouse acceptance and queues, physical premiums, tax, freight, financing, contract terms, and executable hedge levels.`;
+        const output = document.getElementById("arbDeskInstruction");
+        output.textContent = text;
+        output.classList.remove("hidden");
         return text;
       }
 
-      function updateArb() {
-        const r = calculateImportArb();
-        latestResults.arb = r;
-        setText("arbLanded", `${money(r.landed)} RMB/t`);
-        setText("arbRevenue", `${money(r.revenue)} RMB/t`);
-        setText("arbRmb", `${money(r.arbRmb)} RMB/t`, r.arbRmb >= 0 ? "text-emerald-300" : "text-red-300");
-        setText("arbUsd", `${money(r.arbUsd)} USD/t`, r.arbUsd >= 0 ? "text-emerald-300" : "text-red-300");
-        setText("arbDiversion", `${money(r.diversionValue)} USD/t`);
-        const signal = r.arbUsd > 200
-          ? ["Import window open — China delivery appears economically attractive", "green"]
-          : r.arbUsd >= -200
-            ? ["Import window near parity — execution depends on timing, financing, and physical premium", "amber"]
-            : r.arbUsd < -400 && r.westPremium > 0
-              ? ["Import window deeply negative — Busan / Kaohsiung LME warehouse delivery may be more attractive", "strongRed"]
-              : ["Import window closed — consider diverting spot cargo away from East China", "red"];
-        applySignal("arbSignal", signal[0], signal[1]);
-        document.getElementById("arbAction").textContent =
-          r.arbUsd > 200
-            ? "Recommended action: keep China import route under review for execution; confirm VAT, warrant, and delivery timing."
-            : r.arbUsd >= -200
-              ? "Recommended action: hold optionality; small changes in FX, premium, or financing can swing the window."
-              : "Recommended action: review alternative delivery, bonded storage, or LME-approved warehouse options.";
-        updateArbChart(r);
+      async function copyArbitrageDeskSummary() {
+        const context = latestResults.arb;
+        if (!context) return;
+        const current = context.current;
+        const line = (key) => context.comparisons[key].valid ? `${formatSigned(context.comparisons[key].change, "USD/t")} (${context.comparisons[key].direction})` : "N/A";
+        const preferred = context.destination.preferred;
+        const summary = `ShFE-LME Arbitrage Desk Summary\nCurrent observation: ${current.observation.date}\nCurrent arbitrage: ${formatSigned(current.effectiveRmb, "RMB/t")} | ${formatSigned(current.effectiveUsd, "USD/t")}\n1-week comparison: ${line("week")}\n1-month comparison: ${line("month")}\n1-quarter comparison: ${line("quarter")}\n6-month comparison: ${line("sixMonth")}\nAbsolute regime: ${context.absolute.name}\nTrend regime: ${context.trend}\nHistorical regime: ${context.historical}\nHistorical percentile: ${Number.isFinite(context.statistics.percentile) ? `${formatValue(context.statistics.percentile)}%` : "N/A"}\nZ-score: ${Number.isFinite(context.statistics.zScore) ? formatValue(context.statistics.zScore, 2) : "Insufficient history"}\nPositioning score: ${Number.isFinite(context.positioning.score) ? context.positioning.score : "N/A"} (${context.positioning.label})\nPhysical flow: ${context.physical.title}\nMomentum spread: ${context.momentum.title}\nMean reversion: ${context.meanReversion.title}${context.meanReversion.bias ? ` / ${context.meanReversion.bias}` : ""}\nSignal alignment: ${context.conflict.title}\nPreferred destination: ${preferred ? preferred.name : "None eligible"}\nDestination advantage: ${preferred ? formatSigned(preferred.differenceVsChina, "USD/t vs China") : "N/A"}\nKey assumptions: LME ${formatValue(current.observation.lme)} USD/t; ShFE ${formatValue(current.observation.shfe)} RMB/t; FX ${formatValue(current.observation.fx, 2)}; duty ${formatValue(current.observation.duty, 1)}%; VAT ${formatValue(current.observation.vat, 1)}%; mode ${current.mode}; status ${current.observation.status}.\nTimestamp: ${new Date().toLocaleString()}\nDisclaimer: Illustrative research signal based on manually entered assumptions. It is not an execution instruction, investment recommendation, or substitute for verified market, tax, logistics, warehouse, financing, product eligibility, and contract data.`;
+        try {
+          await navigator.clipboard.writeText(summary);
+          const button = document.getElementById("copyArbSummaryBtn");
+          button.textContent = "Copied";
+          setTimeout(() => { button.textContent = "Copy Arbitrage Desk Summary"; }, 1200);
+        } catch {
+          window.prompt("Copy arbitrage desk summary:", summary);
+        }
+      }
+
+      function addHistoricalObservation() {
+        const current = observations.find((observation) => observation.key === "current") || createObservation(permanentPeriods[0], demoObservationInputs[0]);
+        observationCounter += 1;
+        observations.push({ ...current, id: `obs-${observationCounter}`, key: `extra-${observationCounter}`, label: `Extra Observation ${observations.filter((item) => !item.permanent).length + 1}`, permanent: false, date: dateDaysAgo(14), useManual: false, status: "Manual" });
+        renderHistoricalRows();
+        recalculateArbitrageModule();
+      }
+
+      function removeHistoricalObservation(id) {
+        const observation = observations.find((item) => item.id === id);
+        if (!observation || observation.permanent) return;
+        observations = observations.filter((item) => item.id !== id);
+        renderHistoricalRows();
+        recalculateArbitrageModule();
+      }
+
+      function resetArbitrageAssumptions() {
+        initializeObservations();
+        Object.entries(diversionDefaults).forEach(([id, value]) => {
+          const element = document.getElementById(id);
+          if (!element) return;
+          if (element.type === "checkbox") element.checked = value;
+          else element.value = value;
+        });
+        renderHistoricalRows();
+        document.getElementById("arbDeskInstruction").classList.add("hidden");
+        recalculateArbitrageModule();
+      }
+
+      function renderCurrentArbitrage(current, absolute) {
+        const status = document.getElementById("currentArbStatus");
+        status.className = `mb-3 rounded-md border px-4 py-3 text-sm font-bold ${signalClass(absolute.level)}`;
+        status.innerHTML = `<div>${absolute.name}</div><div class="mt-1 font-normal">${absolute.explanation}</div>`;
+        setText("currentAdjustedLme", current.calculation.valid ? `${formatValue(current.calculation.adjustedLme)} USD/t` : "N/A");
+        setText("currentBeforeVat", current.calculation.valid ? `${formatValue(current.calculation.beforeVat)} RMB/t` : "N/A");
+        setText("currentAfterVat", current.calculation.valid ? `${formatValue(current.calculation.afterVat)} RMB/t` : "N/A");
+        setText("currentRevenue", current.calculation.valid ? `${formatValue(current.calculation.revenue)} RMB/t` : "N/A");
+        setText("currentModelRmb", current.calculation.valid ? `${formatValue(current.calculation.arbRmb)} RMB/t` : "N/A");
+        setText("currentModelUsd", current.calculation.valid ? `${formatValue(current.calculation.arbUsd)} USD/t` : "N/A");
+        setText("currentEffectiveUsd", Number.isFinite(current.effectiveUsd) ? `${formatSigned(current.effectiveUsd, "USD/t")}` : "N/A", current.effectiveUsd > 200 ? "text-emerald-300" : current.effectiveUsd < -200 ? "text-red-300" : "text-amber-300");
+        document.getElementById("currentMetadata").textContent = `${current.observation.date || "No date"} / ${current.observation.status} / ${current.mode}`;
+        const stages = [
+          ["Adjusted LME USD/t", current.calculation.adjustedLme],
+          ["LME cost RMB/t", current.calculation.lmeRmb],
+          ["Duty-adjusted RMB/t", current.calculation.dutyAdjusted],
+          ["Landed before VAT", current.calculation.beforeVat],
+          ["Landed after VAT", current.calculation.afterVat],
+          ["China revenue", current.calculation.revenue],
+          ["Model arb RMB/t", current.calculation.arbRmb],
+          ["Model arb USD/t", current.calculation.arbUsd]
+        ];
+        document.getElementById("currentMethodology").innerHTML = stages.map(([label, value]) => `<div class="metric-box"><div class="metric-label">${label}</div><div class="mt-1 font-bold text-slate-200">${formatValue(value)}</div></div>`).join("");
+      }
+
+      function renderComparisons(comparisons) {
+        document.getElementById("comparisonDashboard").innerHTML = ["week", "month", "quarter", "sixMonth"].map((key) => {
+          const comparison = comparisons[key];
+          const color = !comparison.valid ? "signal-amber" : comparison.change > 0 ? "signal-green" : comparison.change < 0 ? "signal-red" : "signal-amber";
+          return `<div class="rounded-md border p-3 ${color}">
+            <div class="flex items-center justify-between"><span class="text-xs font-black uppercase">${comparison.label}</span><span class="text-xl font-black">${comparison.arrow || "—"}</span></div>
+            <div class="mt-2 grid grid-cols-2 gap-2 text-xs"><span>Historical</span><strong class="text-right">${comparison.valid ? formatSigned(comparison.historical, "USD/t") : "N/A"}</strong><span>Current</span><strong class="text-right">${comparison.valid ? formatSigned(comparison.current, "USD/t") : "N/A"}</strong><span>Change</span><strong class="text-right">${comparison.valid ? formatSigned(comparison.change, "USD/t") : "N/A"}</strong><span>Percentage</span><strong class="text-right">${Number.isFinite(comparison.percent) ? `${formatSigned(comparison.percent)}%` : "N/A"}</strong></div>
+            <div class="mt-2 text-xs font-bold">${comparison.direction} / ${comparison.openness}</div>
+            <p class="mt-2 text-xs leading-5 opacity-90">${comparison.interpretation}</p>
+          </div>`;
+        }).join("");
+      }
+
+      function renderStatistics(statistics) {
+        const metrics = [
+          ["Observations", statistics.count], ["Average", statistics.average], ["Median", statistics.median], ["Maximum", statistics.max],
+          ["Minimum", statistics.min], ["Range", statistics.range], ["Std deviation", statistics.standardDeviation], ["Current percentile", Number.isFinite(statistics.percentile) ? `${formatValue(statistics.percentile)}%` : null]
+        ];
+        document.getElementById("statisticsGrid").innerHTML = metrics.map(([label, value]) => `<div class="metric-box"><div class="metric-label">${label}</div><div class="mt-1 font-black text-slate-100">${typeof value === "string" ? value : formatValue(value)}</div></div>`).join("");
+        document.getElementById("percentileLabel").textContent = Number.isFinite(statistics.percentile) ? `${formatValue(statistics.percentile)}%` : "N/A";
+        document.getElementById("percentileBar").style.width = `${Number.isFinite(statistics.percentile) ? Math.max(0, Math.min(100, statistics.percentile)) : 0}%`;
+        document.getElementById("zScoreBadge").textContent = Number.isFinite(statistics.zScore) ? `Z-score: ${formatValue(statistics.zScore, 2)}` : "Z-score: Insufficient history";
+        document.getElementById("rangePositionBadge").textContent = Number.isFinite(statistics.rangePosition) ? `Range position: ${formatValue(statistics.rangePosition)}%` : "Range position: N/A";
+      }
+
+      function renderSignalCard(id, lens, signal) {
+        const element = document.getElementById(id);
+        element.className = `rounded-md border p-3 ${signalClass(signal.level)}`;
+        element.innerHTML = `<div class="text-xs font-black uppercase">${lens}</div><div class="mt-2 font-black">${signal.title}</div>${signal.bias ? `<div class="mt-1 text-sm font-bold">Mean-reversion bias: ${signal.bias}</div>` : ""}<p class="mt-2 text-xs leading-5">${signal.explanation}</p>`;
+      }
+
+      function renderPositioning(context) {
+        document.getElementById("absoluteRegime").textContent = context.absolute.name;
+        document.getElementById("trendRegime").textContent = context.trend;
+        document.getElementById("historicalRegime").textContent = context.historical;
+        renderSignalCard("physicalSignal", "Physical Flow", context.physical);
+        renderSignalCard("momentumSignal", "Momentum Spread", context.momentum);
+        renderSignalCard("meanReversionSignal", "Mean-Reversion Spread", context.meanReversion);
+        const conflict = document.getElementById("signalConflict");
+        conflict.className = `rounded-md border p-3 text-sm font-bold ${signalClass(context.conflict.level)}`;
+        conflict.innerHTML = `<div>${context.conflict.title}</div><div class="mt-1 font-normal">${context.conflict.explanation}</div><p class="mt-2 text-xs font-normal">Paper spread direction is different from physical import execution. A physical importer may buy LME-origin metal and hedge China exposure, while the positioning signal describes the expected direction of the calculated spread.</p>`;
+        document.getElementById("positioningScore").textContent = Number.isFinite(context.positioning.score) ? `${context.positioning.score > 0 ? "+" : ""}${context.positioning.score} / 5` : "N/A";
+        document.getElementById("positioningLabel").textContent = context.positioning.label;
+        const gauge = document.getElementById("positioningGauge");
+        gauge.style.width = `${Number.isFinite(context.positioning.score) ? ((context.positioning.score + 5) / 10) * 100 : 50}%`;
+        gauge.className = `h-full transition-all ${context.positioning.score > 1 ? "bg-emerald-400" : context.positioning.score < -1 ? "bg-red-400" : "bg-amber-400"}`;
+        document.getElementById("scoreMethodology").innerHTML = context.positioning.components.map((component) => `<div class="metric-box"><div class="metric-label">${component.label}</div><div class="mt-1 text-lg font-black ${component.score > 0 ? "text-emerald-300" : component.score < 0 ? "text-red-300" : "text-amber-300"}">${component.score > 0 ? "+" : ""}${component.score}</div><div class="mt-1 text-[10px] text-slate-500">${component.note}</div></div>`).join("");
+      }
+
+      function renderDestinations(destinationContext) {
+        const china = destinationContext.ranked.find((destination) => destination.name === "Shanghai / Ningbo");
+        document.getElementById("destinationTable").innerHTML = [...destinationContext.ranked].sort((a, b) => (a.rank || 99) - (b.rank || 99)).map((destination) => `<tr class="border-t border-slate-700/70 ${destination.eligible ? "" : "opacity-50"}"><td class="matrix-cell text-left font-black">${destination.name}</td><td class="matrix-cell">${formatSigned(destination.net, "USD/t")}</td><td class="matrix-cell">${formatSigned(destination.total, "USD")}</td><td class="matrix-cell">${formatSigned(destination.differenceVsChina, "USD/t")}</td><td class="matrix-cell ${destination.eligible ? "text-emerald-300" : "text-red-300"}">${destination.eligible ? "Eligible" : "Ineligible"}</td><td class="matrix-cell">${destination.rank || "—"}</td></tr>`).join("");
+        const preferred = destinationContext.preferred;
+        const recommendation = document.getElementById("destinationRecommendation");
+        recommendation.className = `rounded-md border px-4 py-3 text-sm font-bold ${preferred && preferred.name !== china.name ? "signal-green" : "signal-amber"}`;
+        recommendation.textContent = preferred ? `Preferred eligible destination: ${preferred.name}. Estimated net value ${formatSigned(preferred.net, "USD/t")}, ${formatSigned(preferred.differenceVsChina, "USD/t")} versus China delivery.` : "No eligible destination is available under current toggles.";
+      }
+
+      function recalculateArbitrageModule() {
+        const results = calculateAllHistoricalArbitrages();
+        updateObservationModelCells(results);
+        const byKey = Object.fromEntries(results.map((result) => [result.observation.key, result]));
+        const current = byKey.current;
+        if (!current) return;
+        const currentValue = current.effectiveUsd;
+        const comparisons = {
+          week: compareCurrentWithHistory(currentValue, byKey.week?.effectiveUsd, "1 Week Ago"),
+          month: compareCurrentWithHistory(currentValue, byKey.month?.effectiveUsd, "1 Month Ago"),
+          quarter: compareCurrentWithHistory(currentValue, byKey.quarter?.effectiveUsd, "1 Quarter Ago"),
+          sixMonth: compareCurrentWithHistory(currentValue, byKey.sixMonth?.effectiveUsd, "6 Months Ago")
+        };
+        const statistics = calculateHistoricalStatistics(results, currentValue);
+        const absolute = classifyAbsoluteRegime(currentValue);
+        const trend = classifyTrendRegime(currentValue, byKey.week?.effectiveUsd, byKey.month?.effectiveUsd);
+        const historical = classifyHistoricalRegime(statistics.zScore);
+        const physical = generatePhysicalFlowSignal(currentValue);
+        const momentum = generateMomentumSignal(currentValue, byKey.week?.effectiveUsd, byKey.month?.effectiveUsd);
+        const meanReversion = generateMeanReversionSignal(statistics.zScore, statistics.count);
+        const conflict = detectSignalConflict(momentum, meanReversion);
+        const positioning = calculatePositioningScore(currentValue, byKey.week?.effectiveUsd, byKey.month?.effectiveUsd, byKey.quarter?.effectiveUsd, statistics);
+        const destination = rankEligibleDestinations(calculateDiversionValues(currentValue));
+        const context = { results, current, comparisons, statistics, absolute, trend, historical, physical, momentum, meanReversion, conflict, positioning, destination, arbUsd: currentValue, arbRmb: current.effectiveRmb };
+        latestResults.arb = context;
+
+        renderCurrentArbitrage(current, absolute);
+        renderComparisons(comparisons);
+        renderStatistics(statistics);
+        renderPositioning(context);
+        renderDestinations(destination);
+        updateHistoricalChart(results);
+        document.getElementById("deskInterpretation").textContent = generateDeskInterpretation(context);
+        setText("arbTopCurrent", formatSigned(currentValue, "USD/t"), currentValue > 200 ? "text-emerald-300" : currentValue < -200 ? "text-red-300" : "text-amber-300");
+        document.getElementById("arbTopStatus").textContent = absolute.name;
+        setText("arbTopWeek", comparisons.week.valid ? formatSigned(comparisons.week.change, "USD/t") : "N/A", comparisons.week.change > 0 ? "text-emerald-300" : comparisons.week.change < 0 ? "text-red-300" : "text-amber-300");
+        setText("arbTopMonth", comparisons.month.valid ? formatSigned(comparisons.month.change, "USD/t") : "N/A", comparisons.month.change > 0 ? "text-emerald-300" : comparisons.month.change < 0 ? "text-red-300" : "text-amber-300");
+        document.getElementById("arbTopRegime").textContent = trend;
+        setText("arbTopScore", Number.isFinite(positioning.score) ? `${positioning.score > 0 ? "+" : ""}${positioning.score}` : "N/A", positioning.score > 1 ? "text-emerald-300" : positioning.score < -1 ? "text-red-300" : "text-amber-300");
+        document.getElementById("arbTopDestination").textContent = destination.preferred?.name || "None eligible";
       }
 
       function updateTradingSignals() {
         updateRkef();
         updateHpal();
-        updateArb();
+        recalculateArbitrageModule();
         const rkef = latestResults.rkef;
         const hpal = latestResults.hpal;
         const arb = latestResults.arb;
         applySummarySignal("rkefSummarySignal", `RKEF margin: ${money(rkef.margin)} /t`, marginColor(rkef.margin));
         applySummarySignal("hpalSummarySignal", `HPAL margin: ${money(hpal.margin)} /t`, hpalColor(hpal.margin));
-        applySummarySignal("arbSummarySignal", `Import arb: ${money(arb.arbUsd)} /t`, arbColor(arb.arbUsd));
+        applySummarySignal("arbSummarySignal", `Import arb: ${formatSigned(arb.arbUsd, "USD/t")}`, arbColor(arb.arbUsd));
       }
 
       async function copyDeskSummary() {
         const rkef = latestResults.rkef || calculateRkefMargin();
         const hpal = latestResults.hpal || calculateHpalMatrix();
-        const arb = latestResults.arb || calculateImportArb();
+        const arb = latestResults.arb;
         const flags = [
           rkef.margin < 0 ? "RKEF margin compression" : null,
           hpal.margin < 0 ? "HPAL margin pressure" : null,
-          arb.arbUsd < -200 ? "China import window closed" : null
+          arb?.arbUsd < -200 ? "China import window closed" : null
         ].filter(Boolean);
         const summary =
           `Nickel Desk Summary\n` +
           `RKEF margin: ${money(rkef.margin)} USD/t Ni\n` +
           `HPAL margin indicator: ${money(hpal.margin)} USD/t Ni\n` +
-          `ShFE-LME import arb: ${money(arb.arbUsd)} USD/t\n` +
+          `ShFE-LME import arb: ${arb ? formatSigned(arb.arbUsd, "USD/t") : "N/A"}\n` +
           `Main risk flag: ${flags[0] || "No severe risk flag under current assumptions"}\n` +
           `Timestamp: ${new Date().toLocaleString()}\n` +
           `Disclaimer: Illustrative calculation based on user-input assumptions.`;
@@ -932,9 +1461,6 @@
             el.value = value;
           }
         });
-        if (module === "arb") {
-          document.getElementById("deskFx").value = document.getElementById("arbFx").value;
-        }
         syncAllCurrencyPairsFromUsd();
         updateTradingSignals();
       }
@@ -954,7 +1480,7 @@
             document.querySelectorAll(".desk-panel").forEach((panel) => panel.classList.add("hidden"));
             button.classList.add("active");
             document.getElementById(`${button.dataset.deskTab}Panel`).classList.remove("hidden");
-            if (button.dataset.deskTab === "arb" && arbChart) arbChart.resize();
+            if (button.dataset.deskTab === "arb" && historicalArbChart) historicalArbChart.resize();
           });
         });
       }
@@ -984,19 +1510,48 @@
           input.addEventListener("input", () => syncCurrencyPair(input.id));
           input.addEventListener("change", () => syncCurrencyPair(input.id));
         });
-        document.querySelectorAll(".rkef-input:not(.currency-input), .hpal-input:not(.currency-input), .arb-input:not(.currency-input):not(.fx-input)").forEach((input) => {
+        document.querySelectorAll(".rkef-input:not(.currency-input), .hpal-input:not(.currency-input)").forEach((input) => {
           input.addEventListener("input", updateTradingSignals);
           input.addEventListener("change", updateTradingSignals);
         });
         document.querySelectorAll("[data-reset]").forEach((button) => {
           button.addEventListener("click", () => resetModule(button.dataset.reset));
         });
-        document.getElementById("instructionBtn").addEventListener("click", generateDeskInstruction);
+        document.getElementById("historicalRows").addEventListener("input", (event) => {
+          const input = event.target.closest(".history-input");
+          if (!input) return;
+          const observation = observations.find((item) => item.id === input.dataset.observationId);
+          if (!observation) return;
+          observation[input.dataset.field] = input.type === "checkbox" ? input.checked : input.type === "number" ? input.value : input.value;
+          recalculateArbitrageModule();
+        });
+        document.getElementById("historicalRows").addEventListener("change", (event) => {
+          const input = event.target.closest(".history-input");
+          if (!input) return;
+          const observation = observations.find((item) => item.id === input.dataset.observationId);
+          if (!observation) return;
+          observation[input.dataset.field] = input.type === "checkbox" ? input.checked : input.value;
+          recalculateArbitrageModule();
+        });
+        document.getElementById("historicalRows").addEventListener("click", (event) => {
+          const button = event.target.closest(".delete-observation");
+          if (button) removeHistoricalObservation(button.dataset.deleteId);
+        });
+        document.querySelectorAll(".diversion-input").forEach((input) => {
+          input.addEventListener("input", recalculateArbitrageModule);
+          input.addEventListener("change", recalculateArbitrageModule);
+        });
+        document.getElementById("addObservationBtn").addEventListener("click", addHistoricalObservation);
+        document.getElementById("resetArbBtn").addEventListener("click", resetArbitrageAssumptions);
+        document.getElementById("generateArbInstructionBtn").addEventListener("click", generateDeskInstruction);
+        document.getElementById("copyArbSummaryBtn").addEventListener("click", copyArbitrageDeskSummary);
         document.getElementById("copyDeskSummaryBtn").addEventListener("click", copyDeskSummary);
       }
 
       function init() {
         document.getElementById("sessionTime").textContent = new Date().toLocaleString();
+        initializeObservations();
+        renderHistoricalRows();
         bindNavigation();
         bindInputs();
         syncAllCurrencyPairsFromUsd();
